@@ -1,5 +1,5 @@
-const CACHE = "vaada-v1";
-const FILES = ["./", "index.html", "icon.png", "manifest.webmanifest"];
+const CACHE = "vaada-v2";
+const FILES = ["./", "index.html", "icon.png", "icon-192.png", "icon-512.png", "manifest.webmanifest"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))));
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
