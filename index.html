@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vaada</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vaada">
+<meta name="theme-color" content="#0f6b57">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#f6f1e9;--card:#fff;--ink:#1f1b16;--mute:#6f665b;--line:#e6ddd0;--brand:#0f6b57;--brandInk:#fff;--late:#b3371f;--today:#9a6400}
+@media (prefers-color-scheme:dark){:root{--bg:#151310;--card:#201d19;--ink:#f3eee6;--mute:#a89f92;--line:#35302a;--brand:#4cc2a4;--brandInk:#06261e;--late:#ff8b72;--today:#e8b04a}}
+:root[data-theme="light"]{--bg:#f6f1e9;--card:#fff;--ink:#1f1b16;--mute:#6f665b;--line:#e6ddd0;--brand:#0f6b57;--brandInk:#fff;--late:#b3371f;--today:#9a6400}
+:root[data-theme="dark"]{--bg:#151310;--card:#201d19;--ink:#f3eee6;--mute:#a89f92;--line:#35302a;--brand:#4cc2a4;--brandInk:#06261e;--late:#ff8b72;--today:#e8b04a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",sans-serif}
+main{max-width:460px;margin:0 auto;padding:16px 16px 40px}
+h1{margin:0;font-size:28px;color:var(--brand)}
+h2{font-size:18px;margin:0 0 8px}
+.sub{color:var(--mute);margin:0 0 16px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 12px}
+button.primary{background:var(--brand);border-color:var(--brand);color:var(--brandInk)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.row>.grow{flex:1;min-width:0}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1}
+.tabs button[aria-pressed="true"]{background:var(--brand);color:var(--brandInk);border-color:var(--brand)}
+.item{width:100%;text-align:left;font-weight:400;display:block;margin-bottom:8px;border-radius:14px}
+.item b{display:block}
+.due{font-size:13px;color:var(--mute)}
+.late{color:var(--late);font-weight:600}
+.today{color:var(--today);font-weight:600}
+.done b{text-decoration:line-through;color:var(--mute)}
+ul{padding-left:18px;margin:6px 0}
+li{margin-bottom:4px;overflow-wrap:anywhere}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+a.btn{display:inline-block;font-weight:600;text-decoration:none;text-align:center;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 12px}
+a.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brandInk)}
+a.btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Vaada</h1>
+  <p class="sub">They said it. Vaada remembers it. <br>Your promises stay on this phone.</p>
+
+  <section id="home">
+    <div class="card" id="summary" aria-live="polite"></div>
+    <div class="card">
+      <h2>Add a promise</h2>
+      <input id="text" aria-label="What was promised" placeholder="Electrician will come on Friday">
+      <div class="row">
+        <input id="who" class="grow" aria-label="Who" placeholder="Who? (Ravi)">
+        <select id="side" class="grow" aria-label="Which list"><option value="they">They owe me</option><option value="me">I owe them</option></select>
+      </div>
+      <div class="row">
+        <input id="date" type="date" class="grow" aria-label="Due date">
+        <button id="add" type="button" class="primary">Save</button>
+      </div>
+      <p class="note" id="hint">The date fills itself from words like "tomorrow", "Friday", "after 10 days" or "next week". To speak, tap the microphone on your keyboard.</p>
+    </div>
+    <div class="tabs">
+      <button type="button" data-tab="they" aria-pressed="true">They owe me</button>
+      <button type="button" data-tab="me" aria-pressed="false">I owe them</button>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <section id="detail" hidden>
+    <button type="button" id="back">← Back</button>
+    <div class="card" style="margin-top:12px">
+      <h2 id="dTitle"></h2>
+      <div id="dDue" class="due"></div>
+      <div class="row">
+        <button type="button" id="done" class="primary">Mark as done</button>
+        <button type="button" id="del">Delete</button>
+      </div>
+      <div class="row">
+        <input id="newDate" type="date" class="grow" aria-label="Change due date">
+        <a class="btn primary" id="ics" download="vaada-reminder.ics">⏰ Add reminder to iPhone Calendar</a>
+        <a class="btn" id="cal" target="_blank" rel="noopener">📅 Add to Google Calendar</a>
+      </div>
+      <p class="note" id="history"></p>
+    </div>
+    <div class="card">
+      <h2>Reminder message</h2>
+      <select id="lang" aria-label="Message language" style="margin-bottom:8px"><option value="en">English</option><option value="hi">हिन्दी (Hindi)</option></select>
+      <textarea id="msg" rows="4" aria-label="Reminder message"></textarea>
+      <div class="row">
+        <a class="btn primary" id="wa" target="_blank" rel="noopener">Open in WhatsApp</a>
+        <button type="button" id="copy">Copy message</button>
+        <button type="button" id="firm">Make it firmer</button>
+      </div>
+      <p class="note" id="copied" aria-live="polite">You check it, then paste it into WhatsApp or SMS.</p>
+    </div>
+    <div class="card">
+      <h2>Proof timeline</h2>
+      <ul id="log"></ul>
+      <div class="row">
+        <input id="note" class="grow" aria-label="New note" placeholder="Called, they said Monday">
+        <button type="button" id="addNote">Add</button>
+      </div>
+      <div class="row">
+        <input id="counter" class="grow" aria-label="Office counter" placeholder="Office counter / officer">
+        <input id="papers" class="grow" aria-label="Papers asked for" placeholder="Papers asked for">
+        <button type="button" id="visit">Log office visit</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const iso = d => new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const plus = n => { const d = new Date(); d.setDate(d.getDate()+n); return iso(d); };
+const nice = s => new Date(s+"T00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+const stamp = () => new Date().toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+
+function parseDate(t){
+  const s = t.toLowerCase();
+  if (/day after tomorrow|parso|परसों/.test(s)) return plus(2);
+  if (/tomorrow|\bkal\b|(^|\s)कल(\s|$)/.test(s)) return plus(1);
+  if (/\btoday\b|\baaj\b|(^|\s)आज(\s|$)/.test(s)) return plus(0);
+  let m = s.match(/(?:after|in) (\d+) (day|week)/) || s.match(/(\d+) (day|week)s? (?:later|baad)/);
+  if (m) return plus(+m[1] * (m[2]==="week" ? 7 : 1));
+  if (/next week/.test(s)) return plus(7);
+  const days = ["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
+  const i = days.findIndex(d => s.includes(d));
+  if (i >= 0) return plus((i - new Date().getDay() + 7) % 7 || 7);
+  return "";
+}
+
+let items, tab = "they", openId = null;
+try { items = JSON.parse(localStorage.getItem("vaada")) || []; } catch { items = []; }
+const save = () => { try { localStorage.setItem("vaada", JSON.stringify(items)); } catch {} };
+const cur = () => items.find(i => i.id === openId);
+
+function dueLabel(i){
+  if (i.done) return ["Done", ""];
+  if (i.date < plus(0)) return ["Late, was due " + nice(i.date), "late"];
+  if (i.date === plus(0)) return ["Due today", "today"];
+  return ["Due " + nice(i.date), ""];
+}
+function el(tag, text, cls){ const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }
+
+function renderSummary(){
+  const open = items.filter(i => !i.done);
+  const late = open.filter(i => i.date < plus(0)).length, now = open.filter(i => i.date === plus(0)).length;
+  const box = $("summary"); box.textContent = "";
+  box.append(el("h2","Today"), el("span", late + " late", late ? "late" : "due"), el("span"," · ","due"),
+    el("span", now + " due today", now ? "today" : "due"), el("span"," · " + open.length + " open","due"));
+}
+function history(i){
+  const past = items.filter(x => x.done && x.side === i.side && x.who.toLowerCase() === i.who.toLowerCase() && x.doneOn);
+  if (!past.length) return "No finished promises with " + i.who + " yet.";
+  return i.who + ": " + past.filter(x => x.doneOn <= x.date).length + " of " + past.length + " finished on time.";
+}
+function calendarFile(i){
+  const esc = s => s.replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
+  const day = i.date.replaceAll("-","");
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Vaada//EN","BEGIN:VEVENT",
+    "UID:vaada-" + i.id + "-" + day, "DTSTAMP:" + new Date().toISOString().replace(/[-:]|\.\d{3}/g,""),
+    "DTSTART;VALUE=DATE:" + day, "SUMMARY:" + esc("Vaada: " + i.text + " (" + i.who + ")"),
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:" + esc(i.text),"TRIGGER:PT9H","END:VALARM",
+    "END:VEVENT","END:VCALENDAR"].join("\r\n");
+}
+function updateLinks(){
+  const i = cur();
+  $("ics").href = "data:text/calendar;charset=utf-8," + encodeURIComponent(calendarFile(cur()));
+  $("wa").href = "https://wa.me/?text=" + encodeURIComponent($("msg").value);
+  const day = i.date.replaceAll("-",""), end = new Date(i.date + "T00:00"); end.setDate(end.getDate()+1);
+  $("cal").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" +
+    encodeURIComponent("Vaada: " + i.text + " (" + i.who + ")") + "&dates=" + day + "/" + iso(end).replaceAll("-","");
+}
+function renderList(){
+  renderSummary();
+  const box = $("list"); box.textContent = "";
+  const rows = items.filter(i => i.side === tab).sort((a,b) => !!a.done - !!b.done || a.date.localeCompare(b.date));
+  if (!rows.length) box.append(el("p","Nothing here yet. Add a promise above.","sub"));
+  rows.forEach(i => {
+    const b = el("button","", "item" + (i.done ? " done" : ""));
+    b.type = "button";
+    const [label, cls] = dueLabel(i);
+    b.append(el("b", i.text), el("span", i.who + " · ", "due"), el("span", label, "due " + cls));
+    b.onclick = () => { openId = i.id; show(true); };
+    box.append(b);
+  });
+}
+function message(i){
+  if ($("lang").value === "hi") {
+    const d = new Date(i.date+"T00:00").toLocaleDateString("hi-IN",{day:"numeric",month:"long"});
+    if (i.side === "me") return `नमस्ते ${i.who}, मुझे याद है: "${i.text}"। मैं इसे ${d} तक कर दूँगा/दूँगी।`;
+    return [
+      `नमस्ते ${i.who}, "${i.text}" (${d}) के बारे में याद दिला रहे हैं। कृपया बताइए।`,
+      `नमस्ते ${i.who}, "${i.text}" (${d}) के बारे में दोबारा पूछ रहे हैं। कृपया आज पक्की तारीख़ बताइए।`,
+      `${i.who}, "${i.text}" ${d} तक होना था और अभी बाकी है। हमारे पास पूरा रिकॉर्ड है। कृपया इसे पूरा करें या बताएँ कि किससे संपर्क करें।`
+    ][i.firm];
+  }
+  if (i.side === "me") return `Hi ${i.who}, I have not forgotten: "${i.text}". I will do it by ${nice(i.date)}.`;
+  return [
+    `Hi ${i.who}, a gentle reminder about "${i.text}" (${nice(i.date)}). Could you please update me?`,
+    `Hi ${i.who}, following up again on "${i.text}", due ${nice(i.date)}. Please confirm a definite date today.`,
+    `${i.who}, "${i.text}" was due ${nice(i.date)} and is still pending. I have a record of our follow-ups. Please resolve it or tell me who I should contact.`
+  ][i.firm];
+}
+function renderDetail(){
+  const i = cur();
+  $("dTitle").textContent = i.text;
+  const [label, cls] = dueLabel(i);
+  $("dDue").textContent = i.who + " · " + label;
+  $("dDue").className = "due " + cls;
+  $("done").textContent = i.done ? "Reopen" : "Mark as done";
+  $("msg").value = message(i);
+  $("newDate").value = i.date;
+  $("history").textContent = history(i);
+  updateLinks();
+  $("firm").hidden = i.side === "me";
+  $("firm").disabled = i.firm >= 2;
+  const log = $("log"); log.textContent = "";
+  if (!i.log.length) log.append(el("li","No entries yet"));
+  i.log.forEach(t => log.append(el("li", t)));
+}
+function show(detail){
+  $("home").hidden = detail; $("detail").hidden = !detail;
+  detail ? renderDetail() : renderList();
+  window.scrollTo(0,0);
+}
+function addLog(t){ cur().log.push(stamp() + " · " + t); save(); renderDetail(); }
+
+let manualDate = false;
+function autoDate(){ if (!manualDate) $("date").value = parseDate($("text").value); }
+$("text").oninput = autoDate;
+$("date").oninput = () => manualDate = !!$("date").value;
+$("add").onclick = () => {
+  const text = $("text").value.trim();
+  if (!text) { $("hint").textContent = "Type or speak what was promised first."; $("text").focus(); return; }
+  const item = {id:Date.now(), side:$("side").value, who:$("who").value.trim() || "Someone", text,
+    date:$("date").value || plus(1), log:[stamp() + " · Promise saved"], firm:0};
+  items.push(item); save();
+  $("text").value = $("who").value = $("date").value = ""; manualDate = false;
+  $("hint").textContent = "Saved. Due " + nice(item.date) + ".";
+  setTab(item.side);
+};
+function setTab(t){
+  tab = t;
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === t));
+  renderList();
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+$("back").onclick = () => show(false);
+$("done").onclick = () => { const i = cur(); i.done = !i.done; i.doneOn = i.done ? plus(0) : ""; addLog(i.done ? "Marked done" : "Reopened"); };
+$("newDate").onchange = () => { const v = $("newDate").value; if (!v) return; cur().date = v; addLog("Date changed to " + nice(v)); };
+$("lang").onchange = renderDetail;
+$("msg").oninput = updateLinks;
+$("del").onclick = () => {
+  if ($("del").textContent === "Delete") { $("del").textContent = "Tap again to delete"; setTimeout(() => $("del").textContent = "Delete", 3000); return; }
+  items = items.filter(i => i.id !== openId); save(); $("del").textContent = "Delete"; show(false);
+};
+$("firm").onclick = () => { const i = cur(); i.firm = Math.min(2, i.firm+1); save(); renderDetail(); };
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("msg").value); $("copied").textContent = "Copied. Paste it into WhatsApp or SMS."; addLog("Reminder message copied"); }
+  catch { $("msg").select(); $("copied").textContent = "Press Ctrl+C or long-press to copy."; }
+};
+$("addNote").onclick = () => { const v = $("note").value.trim(); if (v) { $("note").value = ""; addLog(v); } };
+$("visit").onclick = () => {
+  const c = $("counter").value.trim(), p = $("papers").value.trim();
+  if (!c && !p) { $("counter").focus(); return; }
+  $("counter").value = $("papers").value = "";
+  addLog("Visit: " + [c, p && "asked for " + p].filter(Boolean).join(", "));
+};
+
+renderList();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
