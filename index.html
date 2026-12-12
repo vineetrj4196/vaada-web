@@ -10,47 +10,71 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{--bg:#f4f1ec;--card:#fff;--ink:#1c1915;--mute:#6d655a;--line:#e5ded3;--brand:#0f6b57;--on:#fff;--late:#b3371f;--today:#8f5d00}
-@media (prefers-color-scheme:dark){:root{--bg:#12110f;--card:#1f1d19;--ink:#f2ede5;--mute:#a79e91;--line:#34302a;--brand:#4cc2a4;--on:#05241d;--late:#ff8b72;--today:#e8b04a}}
+:root{--bg:#f3f5f4;--card:#fff;--ink:#10221d;--mute:#5d6f69;--line:#e1e8e5;--brand:#0b7a61;--brand2:#14b88a;--on:#fff;--tint:#e3f4ee;--late:#d63d23;--today:#a86a00;--shadow:0 6px 20px #0b3b2e14}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1210;--card:#152019;--ink:#eef6f2;--mute:#94a9a1;--line:#24332d;--brand:#34d3a4;--brand2:#0f9c77;--on:#04231a;--tint:#14342a;--late:#ff8a70;--today:#f2bb4b;--shadow:0 6px 20px #0006}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif}
-main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 90px)}
-h1{margin:0 0 12px;font-size:30px;letter-spacing:-.5px}
-h2{margin:20px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute)}
-input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 108px)}
+main.enter{animation:enter .28s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}}
+h1{margin:4px 0 14px;font-size:30px;letter-spacing:-.6px}
+h2{margin:22px 0 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:var(--mute)}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:13px 14px;transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 4px var(--tint)}
 textarea{resize:vertical}
-label{display:block;margin:14px 0 6px;font-weight:600;font-size:14px}
-button,a.btn{font:inherit;font-weight:600;cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.primary{background:var(--brand)!important;border-color:var(--brand)!important;color:var(--on)!important}
+label{display:block;margin:16px 0 6px;font-weight:700;font-size:14px}
+button,a.btn{position:relative;overflow:hidden;font:inherit;font-weight:700;cursor:pointer;min-height:48px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:11px 16px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background-color .18s,box-shadow .18s,color .18s,border-color .18s}
+button:active,a.btn:active{transform:scale(.95)}
+.ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.22;pointer-events:none;transform:scale(0);animation:ripple .5s ease-out forwards}
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+.primary{background:linear-gradient(135deg,var(--brand),var(--brand2))!important;border-color:transparent!important;color:var(--on)!important;box-shadow:0 8px 18px #0b7a6140}
 .danger{color:var(--late)!important}
-:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
 .row>*{flex:1;min-width:0}
-.seg{display:flex;gap:4px;background:var(--line);padding:4px;border-radius:14px}
-.seg button{flex:1;min-width:0;border:0;background:transparent}
-.seg button[aria-pressed="true"]{background:var(--card);box-shadow:0 1px 3px #0003}
-.tiles{display:flex;gap:8px;margin-bottom:12px}
-.tile{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-.tile b{display:block;font-size:26px;line-height:1.1}
-.tile span{font-size:12px;color:var(--mute)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:8px}
-.item{display:flex;width:100%;text-align:left;justify-content:flex-start;gap:12px;margin-bottom:8px;font-weight:400;align-items:center}
-.avatar{flex:none;width:40px;height:40px;border-radius:50%;background:var(--brand);color:var(--on);display:grid;place-items:center;font-weight:700}
-.item div:last-child{min-width:0}
-.item b{display:block;overflow-wrap:anywhere}
+.seg{display:flex;gap:5px;background:var(--card);border:1.5px solid var(--line);padding:5px;border-radius:18px}
+.seg button{flex:1;min-width:0;border:0;background:transparent;color:var(--mute);min-height:42px;border-radius:13px}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--on);box-shadow:0 4px 12px #0b7a6140}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{min-height:40px;border-radius:99px;padding:8px 14px;font-size:14px}
+.chips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--on)}
+.chips button[aria-pressed="true"]::before{content:"\2713"}
+.hero{background:linear-gradient(135deg,#0b7a61,#14b88a);color:#fff;border-radius:26px;padding:20px;margin-bottom:12px;box-shadow:0 14px 30px #0b7a6145}
+.hero small{display:block;font-weight:600;opacity:.9}
+.hero strong{display:block;font-size:24px;line-height:1.25;margin:4px 0 14px;letter-spacing:-.4px}
+.hero button{background:#fff;color:#075e4a;border:0}
+.tiles{display:flex;gap:10px;margin-bottom:14px}
+.tiles button{flex:1;flex-direction:column;align-items:flex-start;gap:0;padding:12px 14px;border-radius:20px;border-width:2px}
+.tiles b{font-size:28px;line-height:1.1}
+.tiles span{font-size:12px;color:var(--mute);font-weight:600}
+.tiles button[aria-pressed="true"]{border-color:var(--brand);background:var(--tint);box-shadow:var(--shadow)}
+.tiles button[aria-pressed="true"] span{color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:10px;box-shadow:var(--shadow)}
+.item{display:flex;width:100%;text-align:left;justify-content:flex-start;gap:12px;margin-bottom:10px;font-weight:400;align-items:center;border-radius:20px;border-width:1px;box-shadow:var(--shadow);padding:13px 14px}
+.item[data-state="late"]{border-left:5px solid var(--late)}
+.item[data-state="today"]{border-left:5px solid var(--today)}
+.avatar{flex:none;width:44px;height:44px;border-radius:15px;background:var(--tint);color:var(--brand);display:grid;place-items:center;font-weight:800;font-size:18px}
+.item .text{flex:1;min-width:0}
+.item b{display:block;overflow-wrap:anywhere;line-height:1.3}
+.chevron{color:var(--mute);font-size:22px}
 .sub{font-size:13px;color:var(--mute)}
-.late{color:var(--late);font-weight:600}.today{color:var(--today);font-weight:600}
-.done b{text-decoration:line-through;color:var(--mute)}
-.empty{text-align:center;color:var(--mute);padding:36px 12px}
-.log div{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.late{color:var(--late);font-weight:700}.today{color:var(--today);font-weight:700}
+.done{opacity:.65}.done b{text-decoration:line-through}
+.empty{text-align:center;color:var(--mute);padding:30px 12px}
+.empty i{display:block;font-style:normal;font-size:44px;margin-bottom:8px}
+.log div{padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .log div:first-child{border:0}
-.log img{display:block;max-width:100%;border-radius:10px;margin-top:6px}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
-nav button{flex:1;border:0;background:transparent;flex-direction:column;gap:0;font-size:12px;color:var(--mute)}
-nav button i{font-style:normal;font-size:20px}
-nav button[aria-current="page"]{color:var(--brand)}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 86px);max-width:488px;margin:0 auto;background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:12px;text-align:center}
+.log img{display:block;max-width:100%;border-radius:14px;margin-top:6px}
+nav{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:496px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:0 10px 30px #0b3b2e2e;display:flex;padding:6px;z-index:2}
+nav button{flex:1;border:0;background:transparent;flex-direction:column;gap:2px;font-size:11px;color:var(--mute);border-radius:20px;padding:6px 2px}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current="page"]{color:var(--brand);background:var(--tint)}
+nav button:nth-child(2) svg{box-sizing:content-box;width:20px;height:20px;padding:6px;margin-top:-4px;border-radius:50%;background:linear-gradient(135deg,#0b7a61,#14b88a);stroke:#fff;box-shadow:0 6px 14px #0b7a6160}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 100px);max-width:488px;margin:0 auto;background:var(--ink);color:var(--bg);padding:13px 16px;border-radius:16px;text-align:center;font-weight:600;animation:enter .25s;z-index:3}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:4;animation:fall 1.4s ease-in forwards}
+@keyframes fall{to{transform:translate3d(var(--drift),105vh,0) rotate(720deg)}}
 [hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.confetti{display:none}}
 </style>
 </head>
 <body>
@@ -89,6 +113,10 @@ const STRINGS = {
   google:["Google Calendar","Google कैलेंडर"], install:["Install on your phone","फ़ोन में इंस्टॉल करें"],
   installIphone:["iPhone: open in Safari, tap Share, then Add to Home Screen.","iPhone: Safari में खोलें, Share दबाएँ, फिर Add to Home Screen।"],
   installAndroid:["Android: open in Chrome, tap the ⋮ menu, then Install app or Add to Home screen.","Android: Chrome में खोलें, ⋮ मेनू दबाएँ, फिर Install app या Add to Home screen।"],
+  morning:["Good morning","सुप्रभात"], afternoon:["Good afternoon","नमस्कार"], evening:["Good evening","शुभ संध्या"],
+  heroLate:["Late promises:","वादे देर से हैं:"], followUp:["Time to follow up.","अब पूछने का समय है।"], heroToday:["due today. Stay on top of it.","आज के वादे। ध्यान रखें।"],
+  heroClear:["All clear. Nothing is overdue.","सब ठीक है। कुछ भी बाकी नहीं।"], heroStart:["Never forget a promise again.","अब कोई वादा नहीं भूलेगा।"],
+  addNew:["Add a promise","वादा जोड़ें"], wellDone:["Promise kept!","वादा पूरा हुआ!"],
   eraseAll:["Delete all my data","मेरा सारा डेटा हटाएँ"], erased:["All data deleted","सारा डेटा हट गया"], someone:["Someone","कोई"]
 };
 const t = k => STRINGS[k][lang === "hi" ? 1 : 0];
@@ -120,7 +148,7 @@ function clean(list){
     return {
       id: Number(i.id) || Date.now() + Math.floor(Math.random()*1e6), side: i.side === "me" ? "me" : "they",
       who: String(i.who || "Someone"), text: i.text, date: i.date, done: !!i.done, doneOn: String(i.doneOn || ""),
-      firm: Math.min(2, Math.max(0, Number(i.firm) || 0)),
+      firm: Math.min(2, Math.max(0, Number(i.firm) || 0)), updated: Number(i.updated) || 0,
       log: (Array.isArray(i.log) ? i.log : []).map(e => typeof e === "string" ? e :
         {at: String(e.at || ""), photo: String(e.photo || "")}).filter(e => typeof e === "string" || e.photo.startsWith("data:image/"))
     };
@@ -130,12 +158,30 @@ let items = [];
 try { items = clean(JSON.parse(read(KEY) || "[]")); }
 catch { try { localStorage.setItem(KEY + "-unreadable", read(KEY)); } catch {} }
 
+// Change times and deletions are tracked here so online backup knows what is new.
+const DEL = "vaada-deleted";
+let deleted = {};
+try { deleted = JSON.parse(read(DEL)) || {}; } catch {}
+const signature = i => JSON.stringify({...i, updated:undefined});
+let seen;
+function remember(){ seen = new Map(items.map(i => [i.id, signature(i)])); }
+remember();
+
 function save(){
-  try { localStorage.setItem(KEY, JSON.stringify(items)); return true; }
-  catch { toast(t("full")); return false; }
+  const now = Date.now(), ids = new Set(items.map(i => i.id));
+  for (const i of items) if (seen.get(i.id) !== signature(i)) i.updated = now;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(items));
+    for (const id of seen.keys()) if (!ids.has(id)) deleted[id] = now;
+    for (const id of ids) delete deleted[id];
+    localStorage.setItem(DEL, JSON.stringify(deleted));
+  } catch { toast(t("full")); return false; }
+  remember();
+  if (window.afterSave) window.afterSave();
+  return true;
 }
 
-let view = {name:"home"}, side = "they", query = "", toastTimer;
+let view = {name:"home"}, side = "they", query = "", filter = "", toastTimer;
 function toast(text){
   const box = document.getElementById("toast");
   box.textContent = text; box.hidden = false;
@@ -153,6 +199,24 @@ function h(tag, props, ...kids){
 }
 const button = (text, onclick, cls, extra) => h("button", {type:"button", class:cls, onclick, ...extra}, text);
 function go(name, extra){ stopVoice(); view = {name, ...extra}; render(); window.scrollTo(0,0); }
+document.addEventListener("pointerdown", e => {
+  const el = e.target.closest("button, a.btn");
+  if (!el) return;
+  const box = el.getBoundingClientRect(), size = Math.max(box.width, box.height) * 2;
+  const dot = h("span", {class:"ripple", style:`width:${size}px;height:${size}px;left:${e.clientX - box.left - size/2}px;top:${e.clientY - box.top - size/2}px`});
+  el.append(dot);
+  setTimeout(() => dot.remove(), 550);
+});
+const buzz = () => { if (navigator.vibrate) navigator.vibrate(12); };
+function celebrate(){
+  const colors = ["#14b88a","#ffb020","#ff6b57","#4f8cff","#b56cff"];
+  for (let n = 0; n < 60; n++) {
+    const bit = h("span", {class:"confetti", style:`left:${Math.random()*100}vw;background:${colors[n%5]};--drift:${(Math.random()-.5)*160}px;animation-delay:${Math.random()*.25}s`});
+    document.body.append(bit);
+    setTimeout(() => bit.remove(), 1900);
+  }
+  buzz();
+}
 const current = () => items.find(i => i.id === view.id);
 const nameOf = i => i.who === "Someone" ? t("someone") : i.who;
 
@@ -164,36 +228,50 @@ function status(i){
 }
 function card(i){
   const [label, cls] = status(i);
-  return h("button", {type:"button", class:"item" + (i.done ? " done" : ""), onclick:() => go("detail",{id:i.id})},
-    h("div", {class:"avatar", "aria-hidden":"true"}, [...nameOf(i)][0].toUpperCase()),
-    h("div", {}, h("b", {}, i.text), h("span", {class:"sub"}, nameOf(i) + " · "), h("span", {class:"sub " + cls}, label)));
+  return h("button", {type:"button", class:"item" + (i.done ? " done" : ""), "data-state":cls, onclick:() => go("detail",{id:i.id})},
+    h("span", {class:"avatar", "aria-hidden":"true"}, [...nameOf(i)][0].toUpperCase()),
+    h("span", {class:"text"}, h("b", {}, i.text), h("span", {class:"sub"}, nameOf(i) + " · "), h("span", {class:"sub " + cls}, label)),
+    h("span", {class:"chevron", "aria-hidden":"true"}, "›"));
 }
 function segmented(options, value, pick){
   return h("div", {class:"seg"}, ...options.map(([v, label]) => button(label, () => pick(v), "", {"aria-pressed": String(v === value)})));
 }
 
+const matches = {late: i => !i.done && i.date < plus(0), today: i => !i.done && i.date === plus(0),
+  open: i => !i.done};
 function homeList(box){
   box.textContent = "";
   const q = query.trim().toLowerCase();
-  const rows = items.filter(i => i.side === side && (!q || (i.text + " " + nameOf(i)).toLowerCase().includes(q)))
+  const rows = items.filter(i => i.side === side && (!filter || matches[filter](i)) && (!q || (i.text + " " + nameOf(i)).toLowerCase().includes(q)))
     .sort((a,b) => a.date.localeCompare(b.date));
-  if (!rows.length) return box.append(h("p", {class:"empty"}, t("empty")));
+  if (!rows.length) return box.append(h("div", {class:"empty"}, h("i", {"aria-hidden":"true"}, filter ? "👌" : "🤝"), h("p", {}, t("empty"))));
   const today = plus(0);
-  [["late", i => !i.done && i.date < today], ["today", i => !i.done && i.date === today],
+  [["late", matches.late], ["today", matches.today],
    ["upcoming", i => !i.done && i.date > today], ["done", i => i.done]].forEach(([key, test]) => {
     const group = rows.filter(test);
     if (group.length) box.append(h("h2", {}, t(key)), ...group.map(card));
   });
 }
 function homeScreen(){
-  const open = items.filter(i => !i.done), today = plus(0);
-  const tile = (n, key, cls) => h("div", {class:"tile"}, h("b", {class:n ? cls : ""}, String(n)), h("span", {}, t(key)));
+  const mine = items.filter(i => i.side === side), hour = new Date().getHours();
+  const late = items.filter(matches.late).length, today = items.filter(matches.today).length;
+  const headline = !items.length ? t("heroStart") : late ? t("heroLate") + " " + late + ". " + t("followUp") : today ? today + " " + t("heroToday") : t("heroClear");
+  const tile = (key, cls) => {
+    const n = mine.filter(matches[key]).length;
+    return button([], () => { filter = filter === key ? "" : key; buzz(); render(); }, "", {"aria-pressed":String(filter === key), "data-tile":key});
+  };
+  const tiles = [["late","late"],["today","today"],["open",""]].map(([key, cls]) => {
+    const n = mine.filter(matches[key]).length, b = tile(key, cls);
+    b.textContent = "";
+    b.append(h("b", {class:n ? cls : ""}, String(n)), h("span", {}, t(key)));
+    return b;
+  });
   const list = h("div");
   homeList(list);
-  return [h("h1", {}, "Vaada"),
-    h("div", {class:"tiles"}, tile(open.filter(i => i.date < today).length, "late", "late"),
-      tile(open.filter(i => i.date === today).length, "today", "today"), tile(open.length, "open", "")),
-    segmented([["they", t("they")], ["me", t("me")]], side, v => { side = v; render(); }),
+  return [h("div", {class:"hero"}, h("small", {}, t(hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening") + " 👋"),
+      h("strong", {}, headline), button("＋ " + t("addNew"), () => go("form"))),
+    h("div", {class:"tiles"}, ...tiles),
+    segmented([["they", t("they")], ["me", t("me")]], side, v => { side = v; buzz(); render(); }),
     h("input", {type:"search", placeholder:t("search"), "aria-label":t("search"), value:query, style:"margin-top:10px",
       oninput:e => { query = e.target.value; homeList(list); }}),
     list];
@@ -233,16 +311,18 @@ function readAloud(words){
 function formScreen(){
   const old = view.id ? current() : null;
   let picked = !!old, chosenSide = old ? old.side : side;
-  const date = h("input", {type:"date", id:"date", value: old ? old.date : plus(1), onchange:() => picked = true});
+  const date = h("input", {type:"date", id:"date", value: old ? old.date : plus(1), onchange:() => { picked = true; mark(); }});
   const text = h("textarea", {id:"text", rows:"2", placeholder:t("example"), value: old ? old.text : "",
-    oninput:() => { const found = parseDate(text.value); if (!picked && found) date.value = found; }});
+    oninput:() => { const found = parseDate(text.value); if (!picked && found) { date.value = found; mark(); } }});
   const who = h("input", {id:"who", list:"names", autocomplete:"off", value: old ? nameOf(old) : ""});
   const names = h("datalist", {id:"names"}, ...[...new Set(items.map(i => i.who))].map(n => h("option", {value:n})));
   const sides = h("div");
   const drawSides = () => sides.replaceChildren(segmented([["they", t("they")], ["me", t("me")]], chosenSide, v => { chosenSide = v; drawSides(); }));
   drawSides();
-  const quick = [["today",0],["tomorrow",1],["in3",3],["week",7]].map(([key,n]) =>
-    button(t(key), () => { date.value = plus(n); picked = true; }));
+  const offsets = [["today",0],["tomorrow",1],["in3",3],["week",7]];
+  const quick = offsets.map(([key,n]) => button(t(key), () => { date.value = plus(n); picked = true; buzz(); mark(); }));
+  const mark = () => quick.forEach((b, x) => b.setAttribute("aria-pressed", String(date.value === plus(offsets[x][1]))));
+  mark();
   function submit(){
     if (!text.value.trim()) { toast(t("need")); text.focus(); return; }
     const item = old || {id:Date.now(), done:false, doneOn:"", firm:0, log:[]};
@@ -257,7 +337,7 @@ function formScreen(){
   return [h("h1", {}, t(old ? "edit" : "add")), sides,
     h("label", {for:"text"}, t("what")), text, h("div", {class:"row"}, speak), h("p", {class:"sub"}, t("mic")),
     h("label", {for:"who"}, t("who")), who, names,
-    h("label", {for:"date"}, t("when")), date, h("div", {class:"row"}, ...quick),
+    h("label", {for:"date"}, t("when")), date, h("div", {class:"chips"}, ...quick),
     h("div", {class:"row", style:"margin-top:20px"},
       button(t("cancel"), () => old ? go("detail",{id:old.id}) : go("home")), button(t("save"), submit, "primary"))];
 }
@@ -331,6 +411,7 @@ function detailScreen(){
       h("div", {class:"sub"}, (i.side === "me" ? t("me") : t("they")) + " · " + nameOf(i)), h("div", {class:"sub " + cls}, label)),
     h("div", {class:"row"}, button(t(i.done ? "reopen" : "markDone"), () => {
       i.done = !i.done; i.doneOn = i.done ? plus(0) : "";
+      if (i.done) { celebrate(); toast(t("wellDone")); }
       addEntry(i, stamp() + " · " + t(i.done ? "markDone" : "reopen"));
     }, "primary")),
     h("div", {class:"row"}, button(t("edit"), () => go("form",{id:i.id})), del),
@@ -394,11 +475,11 @@ function settingsScreen(){
   let armed = false;
   const erase = button(t("eraseAll"), () => {
     if (!armed) { armed = true; erase.textContent = t("confirmDel"); return; }
-    items = [];
+    items = []; save(); // when signed in, this also deletes them from the account
     try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + "-unreadable"); } catch {}
     toast(t("erased")); go("home");
   }, "danger");
-  return [h("h1", {}, t("settings")), h("h2", {}, t("language")),
+  return [h("h1", {}, t("settings")), ...(window.accountSection ? window.accountSection() : []), h("h2", {}, t("language")),
     segmented([["en","English"],["hi","हिन्दी"]], lang, v => { lang = v; try { localStorage.setItem(LANG, v); } catch {} render(); }),
     h("h2", {}, t("backup")), h("p", {class:"sub"}, t("backupNote")),
     h("div", {class:"row"}, button(t("saveBackup"), saveBackup, "primary"), button(t("restore"), () => file.click())), file,
@@ -409,16 +490,25 @@ function settingsScreen(){
 function render(){
   const screens = {home:homeScreen, form:formScreen, detail:detailScreen, people:peopleScreen, settings:settingsScreen};
   document.documentElement.lang = lang;
+  const app = document.getElementById("app"), place = view.name + (view.id || "");
+  if (app.dataset.place !== place) { app.dataset.place = place; app.classList.remove("enter"); void app.offsetWidth; app.classList.add("enter"); }
   document.getElementById("app").replaceChildren(...screens[view.name]().filter(Boolean));
-  const tab = (name, icon, key, target) => h("button", {type:"button", "aria-current": view.name === name && "page", onclick:() => go(target || name)},
-    h("i", {"aria-hidden":"true"}, icon), t(key));
-  document.getElementById("nav").replaceChildren(
-    tab("home","🏠","home"), tab("form","➕","add"), tab("people","👥","people"), tab("settings","⚙️","settings"));
+  const icons = {home:"M3 11l9-8 9 8M5 10v10h14V10", people:"M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 7M19 15c2 1 3 3 3 6",
+    form:"M12 5v14M5 12h14", settings:"M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6"};
+  const tab = (name, key) => {
+    const b = h("button", {type:"button", "aria-current": view.name === name && "page", onclick:() => { buzz(); go(name); }});
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name]}"/></svg>`; // fixed text only
+    b.append(t(key));
+    return b;
+  };
+  document.getElementById("nav").replaceChildren(tab("home","home"), tab("form","add"), tab("people","people"), tab("settings","settings"));
 }
 // Keeps Late and Today right when the app is reopened on a later day.
 document.addEventListener("visibilitychange", () => { if (!document.hidden && view.name === "home") render(); });
 render();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
+<script src="config.js"></script>
+<script src="account.js"></script>
 </body>
 </html>
