@@ -72,7 +72,9 @@ const STRINGS = {
   save:["Save","सहेजें"], cancel:["Cancel","रद्द करें"], back:["Back","वापस"], edit:["Edit","बदलें"], del:["Delete","हटाएँ"],
   confirmDel:["Tap again to delete","हटाने के लिए फिर दबाएँ"], markDone:["Mark as done","पूरा हुआ"], reopen:["Reopen","फिर खोलें"],
   need:["Write what was promised.","लिखें कि क्या वादा हुआ।"], saved:["Saved","सहेज लिया"],
-  mic:["To speak, tap the microphone on your keyboard.","बोलने के लिए कीबोर्ड का माइक दबाएँ।"],
+  mic:["If the Speak button does not work, tap the microphone on your keyboard.","अगर बोलें बटन काम न करे, तो कीबोर्ड का माइक दबाएँ।"],
+  speak:["Speak","बोलें"], stop:["Stop","रोकें"], listen:["Listen","सुनें"],
+  noVoice:["Voice did not work here. Tap the microphone on your keyboard.","यहाँ आवाज़ काम नहीं कर रही। कीबोर्ड का माइक दबाएँ।"],
   remind:["Add reminder to Calendar","कैलेंडर में रिमाइंडर जोड़ें"], remindNote:["Calendar alerts you at 9 AM on the due day.","कैलेंडर उस दिन सुबह 9 बजे याद दिलाएगा।"],
   message:["Reminder message","याद दिलाने का संदेश"], gentle:["Gentle","नरम"], again:["Again","दोबारा"], firm:["Firm","सख़्त"],
   whatsapp:["WhatsApp","WhatsApp"], copy:["Copy","कॉपी"], copied:["Copied","कॉपी हो गया"],
@@ -150,7 +152,7 @@ function h(tag, props, ...kids){
   return e;
 }
 const button = (text, onclick, cls, extra) => h("button", {type:"button", class:cls, onclick, ...extra}, text);
-function go(name, extra){ view = {name, ...extra}; render(); window.scrollTo(0,0); }
+function go(name, extra){ stopVoice(); view = {name, ...extra}; render(); window.scrollTo(0,0); }
 const current = () => items.find(i => i.id === view.id);
 const nameOf = i => i.who === "Someone" ? t("someone") : i.who;
 
@@ -197,6 +199,37 @@ function homeScreen(){
     list];
 }
 
+let recognizer;
+function stopVoice(){
+  if (recognizer) { recognizer.onresult = recognizer.onerror = recognizer.onend = null; recognizer.abort(); recognizer = null; }
+  if (window.speechSynthesis) speechSynthesis.cancel();
+}
+// Voice to text. Some phones, mostly iPhone Home Screen apps, fail here, so always explain the keyboard mic.
+function listen(field, btn){
+  if (recognizer) return recognizer.stop();
+  const fail = () => { toast(t("noVoice")); field.focus(); };
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) return fail();
+  const before = field.value.trim();
+  let heard = false, failed = false;
+  const r = new Recognition();
+  r.lang = locale(); r.interimResults = true;
+  r.onresult = e => {
+    heard = true;
+    field.value = (before + " " + [...e.results].map(x => x[0].transcript).join(" ")).trim();
+    field.oninput();
+  };
+  r.onerror = () => failed = true;
+  r.onend = () => { recognizer = null; btn.textContent = "🎤 " + t("speak"); if (failed || !heard) fail(); };
+  try { r.start(); recognizer = r; btn.textContent = "⏹ " + t("stop"); } catch { fail(); }
+}
+function readAloud(words){
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(words); u.lang = locale();
+  speechSynthesis.speak(u);
+}
+
 function formScreen(){
   const old = view.id ? current() : null;
   let picked = !!old, chosenSide = old ? old.side : side;
@@ -220,8 +253,9 @@ function formScreen(){
     if (!save()) { if (old) Object.assign(old, before); else items.pop(); return; }
     side = item.side; toast(t("saved")); go("detail", {id:item.id});
   }
+  const speak = button("🎤 " + t("speak"), () => listen(text, speak));
   return [h("h1", {}, t(old ? "edit" : "add")), sides,
-    h("label", {for:"text"}, t("what")), text, h("p", {class:"sub"}, t("mic")),
+    h("label", {for:"text"}, t("what")), text, h("div", {class:"row"}, speak), h("p", {class:"sub"}, t("mic")),
     h("label", {for:"who"}, t("who")), who, names,
     h("label", {for:"date"}, t("when")), date, h("div", {class:"row"}, ...quick),
     h("div", {class:"row", style:"margin-top:20px"},
@@ -307,6 +341,7 @@ function detailScreen(){
     h("h2", {}, t("message")),
     i.side === "they" && segmented([[0, t("gentle")], [1, t("again")], [2, t("firm")]], i.firm, v => { i.firm = v; save(); render(); }),
     h("div", {style:"margin-top:8px"}, msg),
+    h("div", {class:"row"}, button("🔊 " + t("listen"), () => readAloud(msg.value))),
     h("div", {class:"row"}, wa, button(t("copy"), async () => {
       try { await navigator.clipboard.writeText(msg.value); toast(t("copied")); } catch { msg.select(); }
     })),
