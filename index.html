@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Vaada">
 <meta name="theme-color" content="#0f6b57">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{--bg:#f3f5f4;--card:#fff;--ink:#10221d;--mute:#5d6f69;--line:#e1e8e5;--brand:#0b7a61;--brand2:#14b88a;--on:#fff;--tint:#e3f4ee;--late:#d63d23;--today:#a86a00;--shadow:0 6px 20px #0b3b2e14}
@@ -39,6 +40,9 @@ button:active,a.btn:active{transform:scale(.95)}
 .chips button{min-height:40px;border-radius:99px;padding:8px 14px;font-size:14px}
 .chips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--on)}
 .chips button[aria-pressed="true"]::before{content:"\2713"}
+.brand{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.brand img{border-radius:12px;box-shadow:var(--shadow)}
+.brand b{font-size:22px;letter-spacing:-.5px}
 .hero{background:linear-gradient(135deg,#0b7a61,#14b88a);color:#fff;border-radius:26px;padding:20px;margin-bottom:12px;box-shadow:0 14px 30px #0b7a6145}
 .hero small{display:block;font-weight:600;opacity:.9}
 .hero strong{display:block;font-size:24px;line-height:1.25;margin:4px 0 14px;letter-spacing:-.4px}
@@ -268,7 +272,8 @@ function homeScreen(){
   });
   const list = h("div");
   homeList(list);
-  return [h("div", {class:"hero"}, h("small", {}, t(hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening") + " 👋"),
+  return [h("div", {class:"brand"}, h("img", {src:"icon-192.png", alt:"", width:"40", height:"40"}), h("b", {}, "Vaada")),
+    h("div", {class:"hero"}, h("small", {}, t(hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening") + " 👋"),
       h("strong", {}, headline), button("＋ " + t("addNew"), () => go("form"))),
     h("div", {class:"tiles"}, ...tiles),
     segmented([["they", t("they")], ["me", t("me")]], side, v => { side = v; buzz(); render(); }),

@@ -2,7 +2,7 @@
 (() => {
   const config = window.VAADA_CONFIG || {};
   const base = (config.url || "").replace(/\/+$/, "");
-  const SESSION = "vaada-session", OWNER = "vaada-owner";
+  const SESSION = "vaada-session", OWNER = "vaada-owner", ASKED = "vaada-asked";
 
   Object.assign(STRINGS, {
     account:["Account","खाता"], email:["Email","ईमेल"], sendCode:["Send code","कोड भेजें"], code:["Code from the email","ईमेल में आया कोड"],
@@ -16,7 +16,13 @@
     badCode:["That code is wrong or too old.","कोड गलत या पुराना है।"], badEmail:["Enter a valid email.","सही ईमेल लिखें।"],
     wait:["Too many tries. Wait a minute.","बहुत बार कोशिश हुई। एक मिनट रुकें।"],
     offline:["Could not reach the server. Check your internet.","सर्वर से जुड़ नहीं पाए। इंटरनेट देखें।"],
+    mailFail:["The server could not send the email. Check the email (SMTP) settings in Supabase.","सर्वर ईमेल नहीं भेज पाया। Supabase में ईमेल (SMTP) सेटिंग देखें।"],
+    serverError:["The server returned an error.","सर्वर से गलती का जवाब आया।"],
     otherAccount:["This phone holds another account's promises. Sign in with that email, or delete all data first.","इस फ़ोन में दूसरे खाते के वादे हैं। उसी ईमेल से साइन इन करें, या पहले सारा डेटा हटाएँ।"]
+  });
+  Object.assign(STRINGS, {
+    linkBad:["That sign-in link did not work. Ask for a new code.","लिंक से साइन इन नहीं हुआ। नया कोड मंगाएँ।"],
+    useCode:["To sign in, open Vaada, go to Settings and use the code from the email.","साइन इन के लिए Vaada खोलें, सेटिंग में ईमेल वाला कोड लिखें।"]
   });
 
   const stored = () => { try { return JSON.parse(localStorage.getItem(SESSION)); } catch { return null; } };
@@ -35,7 +41,7 @@
     if (prefer) headers.Prefer = prefer;
     const reply = await fetch(base + path, {method, headers, body: body && JSON.stringify(body)});
     const text = await reply.text();
-    if (!reply.ok) throw Object.assign(new Error(text), {status: reply.status});
+    if (!reply.ok) throw Object.assign(new Error(text), {status: reply.status, path});
     return text ? JSON.parse(text) : null;
   }
   async function token(){
@@ -91,10 +97,20 @@
   let timer;
   window.afterSave = () => { clearTimeout(timer); timer = setTimeout(quietSync, 1500); };
 
-  const problem = e => toast(t(!e.status ? "offline" : e.status === 429 ? "wait" : codeSent && !session ? "badCode" : "offline"));
+  // The last failure stays on screen, with the server's own words, so it can be fixed.
+  let failure = "";
+  function problem(e){
+    const key = !e.status ? "offline" : e.status === 429 ? "wait"
+      : e.path === "/auth/v1/verify" && e.status < 500 ? "badCode"
+      : e.path.startsWith("/auth/v1/otp") && e.status >= 500 ? "mailFail" : "serverError";
+    let said = "";
+    try { const body = JSON.parse(e.message); said = body.msg || body.message || body.error_description || ""; } catch {}
+    failure = t(key) + (e.status ? " (" + e.status + (said ? ": " + said : "") + ")" : "");
+    toast(t(key));
+  }
   async function run(task){
     if (busy) return;
-    busy = true;
+    busy = true; failure = "";
     try { await task(); } catch (e) { problem(e); }
     busy = false;
     if (view.name === "settings") render();
@@ -102,20 +118,43 @@
 
   const sendCode = () => run(async () => {
     if (!/^\S+@\S+\.\S+$/.test(email)) return toast(t("badEmail"));
-    await api("/auth/v1/otp", {body:{email, create_user:true}});
+    // A link in the email, if any, comes back to this page.
+    await api("/auth/v1/otp?redirect_to=" + encodeURIComponent(location.origin + location.pathname), {body:{email, create_user:true}});
+    localStorage.setItem(ASKED, email);
     codeSent = true; toast(t("sent"));
   });
   const verify = code => run(async () => {
     const data = await api("/auth/v1/verify", {body:{type:"email", email, token:code.replace(/\s/g, "")}});
+    await finish(data);
+  });
+  async function finish(data){
     const owner = localStorage.getItem(OWNER);
     if (owner && owner !== data.user.id && items.length) { codeSent = false; return toast(t("otherAccount")); }
     if (owner !== data.user.id) { deleted = {}; localStorage.removeItem(DEL); }
     keep(data);
     localStorage.setItem(OWNER, data.user.id);
     codeSent = false;
+    localStorage.removeItem(ASKED);
     await sync();
     toast(t("synced"));
-  });
+  }
+
+  // Sign in from an email link. Only for the address asked for on this device, so that
+  // a link made by someone else cannot sign this phone into their account.
+  async function fromLink(){
+    const hash = new URLSearchParams(location.hash.slice(1));
+    const access = hash.get("access_token"), error = hash.get("error_description");
+    if (!access && !error) return;
+    history.replaceState(null, "", location.pathname + location.search);
+    go("settings");
+    if (error) { failure = t("linkBad") + " (" + error + ")"; return render(); }
+    await run(async () => {
+      const asked = localStorage.getItem(ASKED);
+      const user = asked && await api("/auth/v1/user", {method:"GET", token:access});
+      if (!user || user.email.toLowerCase() !== asked.toLowerCase()) { failure = t("useCode"); return; }
+      await finish({access_token:access, refresh_token:hash.get("refresh_token"), expires_in:Number(hash.get("expires_in")) || 3600, user});
+    });
+  }
   function forget(){
     items = []; deleted = {};
     localStorage.removeItem(KEY); localStorage.removeItem(DEL); localStorage.removeItem(OWNER);
@@ -140,6 +179,11 @@
   }
 
   window.accountSection = () => {
+    const parts = accountParts();
+    if (failure) parts.push(h("p", {class:"sub late", role:"alert"}, failure));
+    return parts;
+  };
+  const accountParts = () => {
     const title = h("h2", {}, t("account"));
     if (!base || !config.key) return [title, h("p", {class:"sub"}, t("notReady"))];
     if (session) return [title,
@@ -158,5 +202,6 @@
 
   document.addEventListener("visibilitychange", () => { if (!document.hidden) quietSync(); });
   if (view.name === "settings") render();
-  quietSync();
+  window.addEventListener("hashchange", fromLink);
+  if (location.hash) fromLink(); else quietSync();
 })();
