@@ -141,6 +141,13 @@ button,a.btn{touch-action:manipulation}
 .quickbtn{width:100%;margin-bottom:12px}
 #undo{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 100px);max-width:488px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:18px;font-weight:600;z-index:4;animation:enter .25s}
 #undo button{min-height:40px}
+.voice{display:flex;align-items:center;gap:12px;margin-top:10px;padding:8px 8px 8px 16px;border-radius:18px;background:var(--tint);font-weight:700}
+.voice span:not(.waves){flex:1;min-width:0}
+.voice button{min-height:44px;background:var(--late);border-color:transparent;color:#fff}
+.waves{display:flex;align-items:center;gap:3px;height:22px}
+.waves i{width:4px;height:8px;border-radius:4px;background:var(--brand);animation:wave .8s ease-in-out infinite}
+.waves i:nth-child(2){animation-delay:.15s}.waves i:nth-child(3){animation-delay:.3s}.waves i:nth-child(4){animation-delay:.45s}
+@keyframes wave{50%{height:22px}}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.confetti{display:none}}
 </style>
@@ -360,14 +367,29 @@ function homeScreen(){
     list];
 }
 
-let recognizer;
+Object.assign(STRINGS, {
+  listening:["Listening… speak now","सुन रहे हैं… अब बोलें"], playing:["Reading aloud…","पढ़कर सुना रहे हैं…"],
+  nothing:["There is nothing to read yet.","अभी पढ़ने को कुछ नहीं है।"]
+});
+let recognizer, endListening, endReading;
+
+// The panel shown while the microphone or the voice is on.
+function voiceBar(){
+  const label = h("span", {});
+  const stopBtn = button("⏹ " + t("stop"), () => {});
+  const bar = h("div", {class:"voice", role:"status", hidden:true}, h("span", {class:"waves", "aria-hidden":"true"}, h("i"), h("i"), h("i"), h("i")), label, stopBtn);
+  bar.show = (text, onStop) => { label.textContent = text; stopBtn.onclick = onStop; bar.hidden = false; };
+  bar.hide = () => bar.hidden = true;
+  return bar;
+}
 function stopVoice(){
-  if (recognizer) { recognizer.onresult = recognizer.onerror = recognizer.onend = null; recognizer.abort(); recognizer = null; }
-  if (window.speechSynthesis) speechSynthesis.cancel();
+  if (endListening) endListening(true);
+  if (endReading) endReading();
 }
 // Voice to text. Some phones, mostly iPhone Home Screen apps, fail here, so always explain the keyboard mic.
-function listen(field, btn){
-  if (recognizer) return recognizer.stop();
+function listen(field, btn, bar){
+  if (recognizer) return stopListening();
+  stopVoice();
   const fail = () => { toast(t("noVoice")); field.focus(); };
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Recognition) return fail();
@@ -381,15 +403,52 @@ function listen(field, btn){
     field.oninput();
   };
   r.onerror = () => failed = true;
-  r.onend = () => { recognizer = null; btn.textContent = "🎤 " + t("speak"); if (failed || !heard) fail(); };
-  try { r.start(); recognizer = r; btn.textContent = "⏹ " + t("stop"); } catch { fail(); }
+  // abort = true drops the recording; used when leaving the screen.
+  endListening = (abort, byUser) => {
+    r.onresult = r.onerror = r.onend = null;
+    if (abort) r.abort();
+    recognizer = endListening = null;
+    btn.textContent = "🎤 " + t("speak"); btn.setAttribute("aria-pressed", "false"); bar.hide();
+    if (!abort && !byUser && (failed || !heard)) fail();
+  };
+  r.onend = () => endListening(false, r.stopped);
+  try { r.start(); } catch { endListening = null; return fail(); }
+  recognizer = r;
+  btn.textContent = "⏹ " + t("stop"); btn.setAttribute("aria-pressed", "true");
+  bar.show(t("listening"), stopListening);
 }
-function readAloud(words){
-  if (!window.speechSynthesis) return;
-  speechSynthesis.cancel();
+// Keeps what was already said.
+function stopListening(){
+  const r = recognizer;
+  if (!r) return;
+  r.stopped = true; r.stop();
+  setTimeout(() => { if (recognizer === r) endListening(true); }, 2000); // some phones never report the end
+}
+function readAloud(words, btn, bar){
+  const again = endReading && endReading.btn === btn;
+  stopVoice();
+  if (again || !window.speechSynthesis) return;
+  if (!words.trim()) return toast(t("nothing"));
   const u = new SpeechSynthesisUtterance(words); u.lang = locale();
+  const end = () => {
+    if (endReading !== end) return;
+    endReading = null; clearInterval(timer);
+    speechSynthesis.cancel();
+    btn.textContent = "🔊 " + t("listen"); btn.setAttribute("aria-pressed", "false"); bar.hide();
+  };
+  // iPhones do not always report the end, so also check now and then.
+  let quiet = 0;
+  const timer = setInterval(() => {
+    quiet = speechSynthesis.speaking || speechSynthesis.pending ? 0 : quiet + 1;
+    if (quiet > 2 || !btn.isConnected) end();
+  }, 500);
+  end.btn = btn; endReading = end;
+  u.onend = u.onerror = end;
+  btn.textContent = "⏹ " + t("stop"); btn.setAttribute("aria-pressed", "true");
+  bar.show(t("playing"), end);
   speechSynthesis.speak(u);
 }
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopVoice(); });
 
 function formScreen(){
   const old = view.id ? current() : null;
@@ -416,9 +475,11 @@ function formScreen(){
     if (!save()) { if (old) Object.assign(old, before); else items.pop(); return; }
     side = item.side; toast(t("saved")); go("detail", {id:item.id});
   }
-  const speak = button("🎤 " + t("speak"), () => listen(text, speak));
+  const bar = voiceBar();
+  const speak = button("🎤 " + t("speak"), () => listen(text, speak, bar));
+  const hear = button("🔊 " + t("listen"), () => readAloud(text.value, hear, bar));
   return [h("h1", {}, t(old ? "edit" : "add")), sides,
-    h("label", {for:"text"}, t("what")), text, h("div", {class:"row"}, speak), h("p", {class:"sub"}, t("mic")),
+    h("label", {for:"text"}, t("what")), text, h("div", {class:"row"}, speak, hear), bar, h("p", {class:"sub"}, t("mic")),
     h("label", {for:"who"}, t("who")), who, names,
     h("label", {for:"date"}, t("when")), date, h("div", {class:"chips"}, ...quick),
     h("div", {class:"row", style:"margin-top:20px"},
@@ -482,6 +543,8 @@ function detailScreen(){
   const msg = h("textarea", {rows:"4", "aria-label":t("message"), value:message(i)});
   const setLink = () => wa.href = "https://wa.me/?text=" + encodeURIComponent(msg.value);
   msg.oninput = setLink; setLink();
+  const bar = voiceBar();
+  const hear = button("🔊 " + t("listen"), () => readAloud(msg.value, hear, bar));
   const note = h("input", {placeholder:t("note"), "aria-label":t("note")});
   const file = h("input", {type:"file", accept:"image/*", hidden:true, onchange:e => e.target.files[0] && addPhoto(i, e.target.files[0])});
   let armed = false;
@@ -503,9 +566,9 @@ function detailScreen(){
     !i.done && h("div", {class:"row"}, h("a", {class:"btn", target:"_blank", rel:"noopener", href:googleLink(i)}, "📅 " + t("google"))),
     !i.done && h("p", {class:"sub"}, t("remindNote")),
     h("h2", {}, t("message")),
-    i.side === "they" && segmented([[0, t("gentle")], [1, t("again")], [2, t("firm")]], i.firm, v => { i.firm = v; save(); render(); }),
+    i.side === "they" && segmented([[0, t("gentle")], [1, t("again")], [2, t("firm")]], i.firm, v => { stopVoice(); i.firm = v; save(); render(); }),
     h("div", {style:"margin-top:8px"}, msg),
-    h("div", {class:"row"}, button("🔊 " + t("listen"), () => readAloud(msg.value))),
+    h("div", {class:"row"}, hear), bar,
     h("div", {class:"row"}, wa, button(t("copy"), async () => {
       try { await navigator.clipboard.writeText(msg.value); toast(t("copied")); } catch { msg.select(); }
     })),
