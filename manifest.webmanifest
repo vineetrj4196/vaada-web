@@ -1,6 +1,28 @@
 {
   "name": "Vaada",
   "short_name": "Vaada",
+  "shortcuts": [
+    {
+      "name": "Add expense",
+      "url": "./?quick",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Add promise",
+      "url": "./?new",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
   "id": "./",
   "start_url": "./",
   "display": "standalone",

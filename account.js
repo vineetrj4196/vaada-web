@@ -10,8 +10,8 @@
     signedIn:["Signed in","साइन इन है"], syncNow:["Back up now","अभी बैकअप करें"], synced:["Backed up","बैकअप हो गया"],
     logout:["Log out","लॉग आउट"], logoutNote:["Logging out removes the promises from this phone. They stay in your account.","लॉग आउट करने पर वादे इस फ़ोन से हट जाते हैं। वे आपके खाते में रहते हैं।"],
     delAccount:["Delete account","खाता हटाएँ"], accountGone:["Account deleted. Promises remain on this phone.","खाता हट गया। वादे इस फ़ोन में हैं।"],
-    privacy:["If you sign in, your promises, names, notes and photos are also stored online (Supabase) under your email, so you can get them back. Signing in is optional.",
-      "साइन इन करने पर आपके वादे, नाम, नोट और फ़ोटो आपके ईमेल के नाम से ऑनलाइन (Supabase) भी रखे जाते हैं, ताकि आप उन्हें वापस पा सकें। साइन इन ज़रूरी नहीं है।"],
+    privacy:["If you sign in, your promises, names, notes, photos and expenses are also stored online (Supabase) under your email, so you can get them back. Signing in is optional.",
+      "साइन इन करने पर आपके वादे, नाम, नोट, फ़ोटो और खर्च आपके ईमेल के नाम से ऑनलाइन (Supabase) भी रखे जाते हैं, ताकि आप उन्हें वापस पा सकें। साइन इन ज़रूरी नहीं है।"],
     notReady:["Login is not set up yet.","लॉगिन अभी चालू नहीं है।"],
     badCode:["That code is wrong or too old.","कोड गलत या पुराना है।"], badEmail:["Enter a valid email.","सही ईमेल लिखें।"],
     wait:["Too many tries. Wait a minute.","बहुत बार कोशिश हुई। एक मिनट रुकें।"],
@@ -60,33 +60,40 @@
     const remote = new Map(rows.map(r => [Number(r.id), r]));
     let changed = false;
     for (const row of rows) {
-      const id = Number(row.id), at = Number(row.updated_at), mine = items.find(i => i.id === id);
-      if (at <= Math.max(mine ? mine.updated || 0 : 0, deleted[id] || 0)) continue;
+      const id = Number(row.id), at = Number(row.updated_at);
+      // Expenses share the table with promises and are marked with kind.
+      const spend = row.deleted ? expenses.some(e => e.id === id) : !!row.data && row.data.kind === "expense";
+      const list = spend ? expenses : items, mine = list.find(i => i.id === id);
+      // Older promises have change time 0, so only skip what this phone already has or has deleted since.
+      if (mine ? at <= (mine.updated || 0) : id in deleted && at <= deleted[id]) continue;
       if (row.deleted) {
-        if (mine) items.splice(items.indexOf(mine), 1);
+        if (mine) list.splice(list.indexOf(mine), 1);
         deleted[id] = at; changed = true;
       } else {
         let incoming;
-        try { [incoming] = clean([row.data]); } catch { continue; }
+        try { [incoming] = (spend ? cleanExpenses : clean)([row.data]); } catch { continue; }
         incoming.id = id; incoming.updated = at;
-        if (mine) Object.assign(mine, incoming); else items.push(incoming);
+        if (mine) Object.assign(mine, incoming); else list.push(incoming);
         delete deleted[id]; changed = true;
       }
     }
     if (changed) {
       localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem(DEL, JSON.stringify(deleted));
-      remember();
+      localStorage.setItem(SPEND, JSON.stringify(expenses));
+      remember(); rememberExpenses();
     }
     const newer = (id, at) => !remote.has(id) || at > Number(remote.get(id).updated_at);
     const upload = items.filter(i => newer(i.id, i.updated || 0))
       .map(i => ({id:i.id, data:i, updated_at:i.updated || 0, deleted:false}))
+      .concat(expenses.filter(e => newer(e.id, e.updated || 0))
+        .map(e => ({id:e.id, data:{...e, kind:"expense"}, updated_at:e.updated || 0, deleted:false})))
       .concat(Object.entries(deleted).filter(([id, at]) => remote.has(Number(id)) && newer(Number(id), at))
         .map(([id, at]) => ({id:Number(id), data:{}, updated_at:at, deleted:true})));
     if (upload.length) await api("/rest/v1/promises?on_conflict=user_id,id",
       {body:upload, token:auth, prefer:"resolution=merge-duplicates,return=minimal"});
     lastSync = stamp();
     // Do not redraw a screen the person may be typing in.
-    if (changed && (view.name === "home" || view.name === "people")) render();
+    if (changed && (view.name === "home" || view.name === "people" || (view.name === "money" && !draft.amount && !draft.note))) render();
     return true;
   }
   // One sync at a time.
@@ -111,8 +118,11 @@
   async function run(task){
     if (busy) return;
     busy = true; failure = "";
+    const pressed = lastPressed; lastPressed = null;
+    if (pressed) { pressed.classList.add("busy"); pressed.setAttribute("aria-busy", "true"); }
     try { await task(); } catch (e) { problem(e); }
     busy = false;
+    if (pressed) { pressed.classList.remove("busy"); pressed.removeAttribute("aria-busy"); }
     if (view.name === "settings") render();
   }
 
@@ -129,7 +139,7 @@
   });
   async function finish(data){
     const owner = localStorage.getItem(OWNER);
-    if (owner && owner !== data.user.id && items.length) { codeSent = false; return toast(t("otherAccount")); }
+    if (owner && owner !== data.user.id && (items.length || expenses.length)) { codeSent = false; return toast(t("otherAccount")); }
     if (owner !== data.user.id) { deleted = {}; localStorage.removeItem(DEL); }
     keep(data);
     localStorage.setItem(OWNER, data.user.id);
@@ -156,9 +166,10 @@
     });
   }
   function forget(){
-    items = []; deleted = {};
-    localStorage.removeItem(KEY); localStorage.removeItem(DEL); localStorage.removeItem(OWNER);
-    remember();
+    items = []; expenses = []; deleted = {}; draft = blank();
+    localStorage.removeItem(KEY); localStorage.removeItem(SPEND); localStorage.removeItem(BUDGET);
+    localStorage.removeItem(DEL); localStorage.removeItem(OWNER);
+    remember(); rememberExpenses();
   }
   const logout = () => run(async () => {
     await sync(); // if this fails, stay signed in so nothing is lost
@@ -200,7 +211,8 @@
       h("div", {class:"row"}, button(t("changeEmail"), () => { codeSent = false; render(); }), button(t("verify"), () => verify(code.value), "primary"))];
   };
 
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) quietSync(); });
+  // Also when leaving, so an expense added in a hurry is backed up.
+  document.addEventListener("visibilitychange", quietSync);
   if (view.name === "settings") render();
   window.addEventListener("hashchange", fromLink);
   if (location.hash) fromLink(); else quietSync();
