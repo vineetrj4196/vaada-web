@@ -47,6 +47,24 @@
       }, "", {"aria-pressed":String(on)}))];
   };
 
+  // A message set on the admin page, shown until the person closes it.
+  const SEEN = "vaada-notice-seen";
+  window.showNotice = async () => {
+    if (!config.url || !config.key) return;
+    try {
+      const reply = await fetch(config.url.replace(/\/+$/, "") + "/rest/v1/notice?select=message,active&id=eq.1", {headers:{apikey:config.key}});
+      if (!reply.ok) return;
+      const row = (await reply.json())[0], text = row && row.active ? String(row.message) : "";
+      document.getElementById("notice")?.remove();
+      if (!text || read(SEEN) === text) return;
+      const bar = h("div", {id:"notice", role:"status", style:"display:flex;gap:10px;align-items:center;max-width:640px;margin:8px auto 0;padding:8px 8px 8px 16px;border-radius:16px;background:var(--tint);font-weight:600"},
+        h("span", {style:"flex:1;min-width:0;overflow-wrap:anywhere"}, text),
+        button("✕", () => { try { localStorage.setItem(SEEN, text); } catch {} bar.remove(); }, "", {"aria-label":"Close"}));
+      document.getElementById("app").before(bar);
+    } catch {} // the app works without it
+  };
+  showNotice();
+
   document.addEventListener("visibilitychange", () => { if (!document.hidden) countOpen(); });
   countOpen();
   if (view.name === "settings") render();

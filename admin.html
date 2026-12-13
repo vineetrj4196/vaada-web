@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vaada Admin</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f3f5f4;--card:#fff;--ink:#10221d;--mute:#5d6f69;--line:#e1e8e5;--brand:#0b7a61;--on:#fff;--tint:#e3f4ee;--late:#c4341c}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1210;--card:#152019;--ink:#eef6f2;--mute:#94a9a1;--line:#24332d;--brand:#34d3a4;--on:#04231a;--tint:#14342a;--late:#ff8a70}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+h1{font-size:1.5rem;margin:0}h2{font-size:1.05rem;margin:26px 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,input,textarea{font:inherit;color:inherit;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 14px;min-height:44px}
+input,textarea{width:100%}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:var(--brand)}button:active{transform:scale(.97)}button:disabled{opacity:.5;cursor:wait}
+button.main,button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--on)}
+button.danger{color:var(--late)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.num{font-size:1.9rem;font-weight:800}.sub{color:var(--mute);font-size:.9rem}
+.bars{display:flex;align-items:flex-end;gap:4px;height:150px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0;font-size:.7rem;color:var(--mute)}
+.bars i{display:block;width:100%;max-width:34px;background:var(--brand);border-radius:6px 6px 0 0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:600}
+.msg{margin:12px 0;padding:10px 14px;border-radius:12px;background:var(--tint)}
+.bad{color:var(--late)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="config.js"></script>
+<script>
+(() => {
+  const config = window.VAADA_CONFIG || {}, base = (config.url || "").replace(/\/+$/, "");
+  const KEY = "vaada-admin", app = document.getElementById("app");
+  const stored = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+  let session = stored(), email = "", codeSent = false, data = null, note = "", search = "", tab = "overview";
+
+  // Text is always added as text, so nothing from the database can run as code.
+  function h(tag, props, ...kids){
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) if (k in e && k !== "list") e[k] = v; else e.setAttribute(k, v);
+    e.append(...kids.flat().filter(k => k !== null && k !== false && k !== ""));
+    return e;
+  }
+  const button = (label, onclick, cls, extra) => h("button", {type:"button", textContent:label, className:cls || "", onclick:async e => {
+    const b = e.currentTarget; b.disabled = true;
+    try { await onclick(); } catch (err) { fail(err); }
+    b.disabled = false;
+  }, ...extra});
+
+  async function api(path, body, token){
+    const headers = {apikey: config.key, "Content-Type": "application/json"};
+    if (token) headers.Authorization = "Bearer " + token;
+    const reply = await fetch(base + path, {method:"POST", headers, body:JSON.stringify(body || {})});
+    const text = await reply.text();
+    if (!reply.ok) {
+      let said = ""; try { const b = JSON.parse(text); said = b.msg || b.message || b.error_description || ""; } catch {}
+      throw Object.assign(new Error(said || "Server error " + reply.status), {status:reply.status});
+    }
+    return text ? JSON.parse(text) : null;
+  }
+  function keep(d){
+    session = {access:d.access_token, refresh:d.refresh_token, expires:Date.now() + d.expires_in * 1000, email:d.user.email};
+    localStorage.setItem(KEY, JSON.stringify(session));
+  }
+  function signOut(){ session = data = null; codeSent = false; localStorage.removeItem(KEY); draw(); }
+  async function token(){
+    if (session.expires - 60000 > Date.now()) return session.access;
+    try { keep(await api("/auth/v1/token?grant_type=refresh_token", {refresh_token:session.refresh})); }
+    catch (e) { if (e.status === 400 || e.status === 401) signOut(); throw e; }
+    return session.access;
+  }
+  const rpc = async (name, args) => api("/rest/v1/rpc/" + name, args, await token());
+
+  function fail(e){
+    note = !e.status ? "Could not reach the server. Check the internet and try again."
+      : e.status === 403 || /not an admin/.test(e.message) ? "This account is not an admin."
+      : e.status === 404 ? "Admin setup is missing. Run admin-setup.sql in Supabase."
+      : e.message;
+    draw(true);
+  }
+  async function load(){
+    note = "";
+    data = await rpc("admin_stats");
+    data.loaded = new Date().toLocaleTimeString("en-IN", {hour:"numeric", minute:"2-digit"});
+    draw();
+  }
+
+  const when = s => s ? new Date(s).toLocaleDateString("en-IN", {day:"numeric", month:"short", year:"2-digit"}) : "never";
+  const stat = (label, value, hint) => h("div", {className:"card"}, h("div", {className:"num", textContent:String(value)}),
+    h("div", {textContent:label}), hint ? h("div", {className:"sub", textContent:hint}) : null);
+  const table = (heads, rows) => h("div", {className:"card scroll"}, h("table", {},
+    h("thead", {}, h("tr", {}, heads.map(x => h("th", {textContent:x})))),
+    h("tbody", {}, rows.map(r => h("tr", {}, r.map(c => h("td", {}, c)))))));
+
+  function overview(){
+    const s = data.totals, max = Math.max(1, ...data.days.map(d => d.opens));
+    return [
+      h("h2", {textContent:"Today and this week"}),
+      h("div", {className:"grid"}, stat("Opens today", s.opensToday), stat("Phones today", s.phonesToday),
+        stat("Phones, 7 days", s.phonesWeek), stat("Came back", s.returned, "used it on 2 or more days")),
+      h("h2", {textContent:"All time"}),
+      h("div", {className:"grid"}, stat("Times opened", s.opens), stat("Phones", s.phones), stat("Used as an app", s.appPhones),
+        stat("Signed-in users", s.users), stat("Promises saved", s.promises, "signed-in users only"), stat("Expenses saved", s.expenses, "signed-in users only")),
+      h("h2", {textContent:"Opens in the last 14 days"}),
+      h("div", {className:"card bars"}, data.days.map(d => h("div", {title:d.day + ": " + d.opens + " opens, " + d.phones + " phones"},
+        h("span", {textContent:d.opens ? String(d.opens) : ""}), h("i", {style:"height:" + Math.round(d.opens / max * 100) + "px"}),
+        h("span", {textContent:String(Number(d.day.slice(8)))})))),
+      h("h2", {textContent:"Which link people came from"}),
+      data.sources.length ? table(["Link label", "Opens", "Phones"], data.sources.map(x => [x.source || "no label", String(x.opens), String(x.phones)]))
+        : h("p", {className:"sub", textContent:"No opens counted yet."})
+    ];
+  }
+
+  function users(){
+    const box = h("div", {});
+    const list = () => {
+      const found = data.users.filter(u => (u.email || "").toLowerCase().includes(search.toLowerCase()));
+      box.replaceChildren(found.length ? table(["Email", "Joined", "Last sign-in", "Promises", "Expenses", ""], found.map(u => [
+        u.email + (u.verified ? "" : " (not verified)") + (u.admin ? " (admin)" : ""), when(u.joined), when(u.seen),
+        String(u.promises), String(u.expenses),
+        u.admin ? "" : button("Remove", async () => {
+          if (!confirm("Remove " + u.email + "?\nTheir account and online backup are deleted for good.")) return;
+          await rpc("admin_remove_user", {target:u.id}); await load();
+        }, "danger")
+      ])) : h("p", {className:"sub", textContent:"No users found."}));
+    };
+    list();
+    return [h("h2", {textContent:"Users (" + data.users.length + ")"}),
+      h("input", {type:"search", placeholder:"Search by email", value:search, "aria-label":"Search by email", oninput:e => { search = e.target.value; list(); }}),
+      h("p", {className:"sub", textContent:"You see how much each person saved, not what they wrote."}), box];
+  }
+
+  function message(){
+    const text = h("textarea", {rows:3, maxLength:200, value:data.notice.message, "aria-label":"Message"});
+    const send = async show => {
+      if (show && !text.value.trim()) return alert("Write a message first.");
+      await rpc("admin_set_notice", {msg:text.value, show}); await load();
+    };
+    return [h("h2", {textContent:"Message to everyone"}),
+      h("p", {className:"msg", textContent:data.notice.active ? "Showing now: " + data.notice.message : "No message is showing."}),
+      text, h("p", {className:"sub", textContent:"Shown at the top of the app, up to 200 characters. Anyone using the app can read it."}),
+      h("div", {className:"row"}, button("Show this message", () => send(true), "main"), button("Hide message", () => send(false)))];
+  }
+
+  function signIn(){
+    if (!codeSent) {
+      const box = h("input", {type:"email", autocomplete:"email", placeholder:"Your admin email", value:email, "aria-label":"Email"});
+      return [h("p", {className:"sub", textContent:"Sign in with the email you made admin."}), box,
+        h("p", {}, button("Send code", async () => {
+          email = box.value.trim();
+          if (!/^\S+@\S+\.\S+$/.test(email)) return alert("Enter your email.");
+          await api("/auth/v1/otp", {email, create_user:false});
+          codeSent = true; note = ""; draw();
+        }, "main"))];
+    }
+    const box = h("input", {inputMode:"numeric", autocomplete:"one-time-code", placeholder:"Code from the email", "aria-label":"Code"});
+    return [h("p", {className:"sub", textContent:"Enter the code sent to " + email + "."}), box,
+      h("p", {className:"row"}, button("Sign in", async () => {
+        keep(await api("/auth/v1/verify", {type:"email", email, token:box.value.replace(/\s/g, "")}));
+        codeSent = false; await load();
+      }, "main"), button("Change email", () => { codeSent = false; draw(); }))];
+  }
+
+  function draw(){
+    const tabs = [["overview", "Overview"], ["users", "Users"], ["message", "Message"]];
+    app.replaceChildren(...[
+      h("header", {}, h("h1", {textContent:"Vaada Admin"}), session ? h("div", {className:"row"},
+        button("Refresh", load), button("Sign out", signOut)) : null),
+      note ? h("p", {className:"msg bad", role:"alert", textContent:note}) : null,
+      !session ? signIn() : !data ? h("p", {className:"sub", textContent:note ? "" : "Loading…"}) : [
+        h("p", {className:"sub", textContent:session.email + " · updated " + data.loaded}),
+        h("div", {className:"row"}, tabs.map(([id, label]) => button(label, () => { tab = id; draw(); }, "", {"aria-pressed":String(tab === id)}))),
+        tab === "users" ? users() : tab === "message" ? message() : overview()
+      ]
+    ].flat(Infinity).filter(Boolean));
+  }
+
+  draw();
+  if (session) load().catch(fail);
+})();
+</script>
+</body>
+</html>
