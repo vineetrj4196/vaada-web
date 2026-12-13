@@ -1,4 +1,4 @@
-const CACHE = "vaada-v11";
+const CACHE = "vaada-v12";
 const FILES = ["./", "index.html", "icon.png", "icon-192.png", "icon-512.png", "manifest.webmanifest", "config.js", "expenses.js", "quick.js", "stats.js", "account.js"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))));
 self.addEventListener("fetch", e => {
