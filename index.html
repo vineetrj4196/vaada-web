@@ -195,6 +195,7 @@ const STRINGS = {
   heroLate:["Late promises:","वादे देर से हैं:"], followUp:["Time to follow up.","अब पूछने का समय है।"], heroToday:["due today. Stay on top of it.","आज के वादे। ध्यान रखें।"],
   heroClear:["All clear. Nothing is overdue.","सब ठीक है। कुछ भी बाकी नहीं।"], heroStart:["Never forget a promise again.","अब कोई वादा नहीं भूलेगा।"],
   addNew:["Add a promise","वादा जोड़ें"], wellDone:["Promise kept!","वादा पूरा हुआ!"],
+  movedLine:["Date moved","तारीख़ बदली"], movedOnce:["Date moved once","तारीख़ 1 बार बदली"], movedMany:["Date moved # times","तारीख़ # बार बदली"],
   eraseAll:["Delete all my data","मेरा सारा डेटा हटाएँ"], erased:["All data deleted","सारा डेटा हट गया"], someone:["Someone","कोई"]
 };
 const t = k => STRINGS[k][lang === "hi" ? 1 : 0];
@@ -227,8 +228,13 @@ function clean(list){
       id: Number(i.id) || Date.now() + Math.floor(Math.random()*1e6), side: i.side === "me" ? "me" : "they",
       who: String(i.who || "Someone"), text: i.text, date: i.date, done: !!i.done, doneOn: String(i.doneOn || ""),
       firm: Math.min(2, Math.max(0, Number(i.firm) || 0)), updated: Number(i.updated) || 0,
+      moved: Math.max(0, Math.floor(Number(i.moved) || 0)), ticket: String(i.ticket || "").slice(0, 40),
       log: (Array.isArray(i.log) ? i.log : []).map(e => typeof e === "string" ? e :
-        {at: String(e.at || ""), photo: String(e.photo || "")}).filter(e => typeof e === "string" || e.photo.startsWith("data:image/"))
+        {at: String(e.at || ""), photo: String(e.photo || "")}).filter(e => typeof e === "string" || e.photo.startsWith("data:image/")),
+      ...(i.share && /^[0-9a-f-]{36}$/.test(i.share.id) && /^[0-9a-f-]{36}$/.test(i.share.secret) && {share:{
+        id:i.share.id, secret:i.share.secret, sent:String(i.share.sent || ""),
+        answer:["yes","date"].includes(i.share.answer) ? i.share.answer : "",
+        newDate:/^\d{4}-\d\d-\d\d$/.test(i.share.newDate) ? i.share.newDate : ""}})
     };
   });
 }
@@ -304,6 +310,13 @@ window.addEventListener("load", () => setTimeout(() => {
   setTimeout(() => loader.remove(), 350);
 }, 350));
 const current = () => items.find(i => i.id === view.id);
+// Counts and notes each time a promise is pushed to a later day.
+function noteMove(i, from){
+  if (!from || i.date <= from) return;
+  i.moved = (i.moved || 0) + 1;
+  i.log.push(stamp() + " · " + t("movedLine") + ": " + nice(from) + " → " + nice(i.date));
+}
+const movedText = n => !n ? "" : n === 1 ? t("movedOnce") : t("movedMany").replace("#", n);
 const nameOf = i => i.who === "Someone" ? t("someone") : i.who;
 
 function status(i){
@@ -316,7 +329,7 @@ function card(i){
   const [label, cls] = status(i);
   return h("button", {type:"button", class:"item" + (i.done ? " done" : ""), "data-state":cls, onclick:() => go("detail",{id:i.id})},
     h("span", {class:"avatar", "aria-hidden":"true"}, [...nameOf(i)][0].toUpperCase()),
-    h("span", {class:"text"}, h("b", {}, i.text), h("span", {class:"sub"}, nameOf(i) + " · "), h("span", {class:"sub " + cls}, label)),
+    h("span", {class:"text"}, h("b", {}, i.text), h("span", {class:"sub"}, nameOf(i) + " · "), h("span", {class:"sub " + cls}, label), h("span", {class:"sub"}, (window.shareBadge ? shareBadge(i) : "") + (i.moved && !i.done ? " · " + movedText(i.moved) : ""))),
     h("span", {class:"chevron", "aria-hidden":"true"}, "›"));
 }
 function segmented(options, value, pick){
@@ -467,11 +480,11 @@ function formScreen(){
   mark();
   function submit(){
     if (!text.value.trim()) { toast(t("need")); text.focus(); return; }
-    const item = old || {id:Date.now(), done:false, doneOn:"", firm:0, log:[]};
+    const item = old || {id:Date.now(), done:false, doneOn:"", firm:0, log:[], moved:0, ticket:""};
     const before = old && {...old, log:[...old.log]};
     Object.assign(item, {side:chosenSide, who:who.value.trim() || "Someone", text:text.value.trim(), date:date.value || plus(1)});
     item.log.push(stamp() + " · " + t("saved") + " (" + nice(item.date) + ")");
-    if (!old) items.push(item);
+    if (old) noteMove(item, before.date); else items.push(item);
     if (!save()) { if (old) Object.assign(old, before); else items.pop(); return; }
     side = item.side; toast(t("saved")); go("detail", {id:item.id});
   }
@@ -554,7 +567,7 @@ function detailScreen(){
   }, "danger");
   return [button("‹ " + t("back"), () => go("home")),
     h("div", {class:"card", style:"margin-top:12px"}, h("b", {style:"font-size:20px;overflow-wrap:anywhere"}, i.text),
-      h("div", {class:"sub"}, (i.side === "me" ? t("me") : t("they")) + " · " + nameOf(i)), h("div", {class:"sub " + cls}, label)),
+      h("div", {class:"sub"}, (i.side === "me" ? t("me") : t("they")) + " · " + nameOf(i)), h("div", {class:"sub " + cls}, label), i.moved > 0 && h("div", {class:"sub late"}, movedText(i.moved))),
     h("div", {class:"row"}, button(t(i.done ? "reopen" : "markDone"), () => {
       i.done = !i.done; i.doneOn = i.done ? plus(0) : "";
       if (i.done) { celebrate(); toast(t("wellDone")); }
@@ -565,6 +578,8 @@ function detailScreen(){
     // Android phones often only download a calendar file, so offer Google Calendar too.
     !i.done && h("div", {class:"row"}, h("a", {class:"btn", target:"_blank", rel:"noopener", href:googleLink(i)}, "📅 " + t("google"))),
     !i.done && h("p", {class:"sub"}, t("remindNote")),
+    ...(window.shareSection ? window.shareSection(i) : []),
+    ...(window.complaintSection ? window.complaintSection(i) : []),
     h("h2", {}, t("message")),
     i.side === "they" && segmented([[0, t("gentle")], [1, t("again")], [2, t("firm")]], i.firm, v => { stopVoice(); i.firm = v; save(); render(); }),
     h("div", {style:"margin-top:8px"}, msg),
@@ -585,11 +600,11 @@ function peopleScreen(){
   const rows = names.map(key => {
     const all = items.filter(i => i.who.toLowerCase() === key), done = all.filter(i => i.done);
     const good = done.filter(i => i.doneOn && i.doneOn <= i.date).length;
-    const open = all.length - done.length;
+    const open = all.length - done.length, moves = all.reduce((n, i) => n + (i.moved || 0), 0);
     return h("button", {type:"button", class:"item", onclick:() => { query = nameOf(all[0]); side = (all.find(i => !i.done) || all[0]).side; go("home"); }},
       h("div", {class:"avatar", "aria-hidden":"true"}, [...nameOf(all[0])][0].toUpperCase()),
       h("div", {}, h("b", {}, nameOf(all[0])), h("span", {class:"sub"},
-        open + " " + t("open") + (done.length ? " · " + good + "/" + done.length + " " + t("onTime") : ""))));
+        open + " " + t("open") + (done.length ? " · " + good + "/" + done.length + " " + t("onTime") : "") + (moves ? " · " + movedText(moves) : ""))));
   });
   return [h("h1", {}, t("people")), ...(rows.length ? rows : [h("p", {class:"empty"}, t("noPeople"))])];
 }
@@ -664,6 +679,9 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
 <script src="expenses.js"></script>
 <script src="account.js"></script>
 <script src="quick.js"></script>
+<script src="share.js"></script>
+<script src="complaint.js"></script>
 <script src="stats.js"></script>
+<script src="about.js"></script>
 </body>
 </html>

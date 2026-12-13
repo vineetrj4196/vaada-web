@@ -1,0 +1,60 @@
+// The last tab: "About" (what the app does and its shortcuts) with the settings beside it.
+(() => {
+  Object.assign(STRINGS, {
+    settings:["About","जानकारी"], prefs:["Settings","सेटिंग"],
+    abWhat:["Vaada helps you remember promises, the ones people made to you and the ones you made, and keep track of daily spending. It is free.",
+      "Vaada वादे याद रखने में मदद करता है, जो लोगों ने आपसे किए और जो आपने किए, और रोज़ का खर्च भी। यह मुफ़्त है।"],
+    abPromises:["Promises","वादे"], abFollow:["Follow up","याद दिलाना"], abMoney:["Money","खर्च"], abKeep:["Your data","आपका डेटा"]
+  });
+
+  const LISTS = {
+    abPromises:[
+      ["Add a promise by typing or speaking; words like “tomorrow” or “Friday” set the date.","लिखकर या बोलकर वादा जोड़ें; “कल” जैसे शब्दों से तारीख़ अपने आप लग जाती है।"],
+      ["“They owe me” and “I owe them”, grouped as Late, Today, Coming up and Done. Search by name or words.","“उनका वादा” और “मेरा वादा”: देर, आज, आने वाले और पूरे। नाम या शब्द से खोजें।"],
+      ["Proof and history: add notes and photos to any promise.","सबूत और इतिहास: हर वादे में नोट और फ़ोटो जोड़ें।"],
+      ["People: see who finishes on time and how often dates were moved.","लोग: कौन समय पर करता है और तारीख़ कितनी बार बदली।"]],
+    abFollow:[
+      ["Reminder messages (gentle, again, firm) to send on WhatsApp or copy.","याद दिलाने के संदेश (नरम, दोबारा, सख़्त) WhatsApp पर भेजें या कॉपी करें।"],
+      ["Confirm by link: they say yes or suggest a new date, with no app or sign-in.","लिंक से पक्का करें: वे बिना ऐप या साइन इन के हाँ कहें या नई तारीख़ बताएँ।"],
+      ["Date-change history: every time a date is pushed later, it is counted.","तारीख़ का इतिहास: हर बार तारीख़ आगे बढ़ने पर गिनी जाती है।"],
+      ["Complaint helper: writes a complaint with the history and links the 1915 consumer helpline.","शिकायत सहायक: इतिहास के साथ शिकायत लिखता है और 1915 हेल्पलाइन देता है।"],
+      ["Calendar reminders, including Google Calendar.","कैलेंडर रिमाइंडर, Google कैलेंडर भी।"],
+      ["Speak and Listen: talk to type, or have a message read aloud.","बोलें और सुनें: बोलकर लिखें या संदेश पढ़वाएँ।"]],
+    abMoney:[
+      ["Add an expense with a category and UPI, cash or card.","श्रेणी और UPI, नकद या कार्ड के साथ खर्च जोड़ें।"],
+      ["Quick expense: type the amount, tap the category, done. Repeat frequent ones in one tap.","झटपट खर्च: रकम लिखें, श्रेणी दबाएँ। बार-बार वाले एक टैप में।"],
+      ["Today, last 7 days, month by month, where the money went, and a monthly budget.","आज, पिछले 7 दिन, हर महीना, पैसा कहाँ गया, और महीने का बजट।"],
+      ["Download your expenses for Excel.","खर्च Excel के लिए डाउनलोड करें।"]],
+    abKeep:[
+      ["Without signing in, your promises and expenses stay on this phone. A promise you make a link for is saved online for 90 days.","साइन इन के बिना वादे और खर्च इस फ़ोन में रहते हैं। जिस वादे का लिंक बनाते हैं वह 90 दिन ऑनलाइन रहता है।"],
+      ["Sign in with an email code to also save them, photos included, to your online account.","ईमेल कोड से साइन इन करें तो ये, फ़ोटो समेत, आपके ऑनलाइन खाते में भी रहते हैं।"],
+      ["Backup file and restore, delete account, or delete all data, in Settings.","बैकअप फ़ाइल, खाता हटाना या सारा डेटा हटाना, सेटिंग में।"],
+      ["English and Hindi. Works offline once opened; links and sign-in need internet.","अंग्रेज़ी और हिंदी। एक बार खुलने के बाद बिना इंटरनेट भी चलता है; लिंक और साइन इन के लिए इंटरनेट चाहिए।"]]
+  };
+
+  let part = "about";
+  const settings = window.settingsScreen;
+  const shortcuts = window.shortcutsSection;
+  window.shortcutsSection = null; // shown under About instead
+
+  window.openPrefs = () => { part = "settings"; go("settings"); };
+
+  function aboutPart(){
+    const list = key => [h("h2", {}, t(key)),
+      h("div", {class:"card"}, h("ul", {style:"margin:0;padding-left:18px"}, ...LISTS[key].map(words => h("li", {style:"margin:6px 0"}, words[lang === "hi" ? 1 : 0]))))];
+    return [h("p", {}, t("abWhat")),
+      ...["abPromises","abFollow","abMoney"].flatMap(list),
+      ...(shortcuts ? shortcuts() : []),
+      h("h2", {}, t("install")), h("p", {class:"sub"}, t("installIphone")), h("p", {class:"sub"}, t("installAndroid")),
+      ...list("abKeep"),
+      window.statsSection && h("p", {class:"sub"}, t("usageNote"))];
+  }
+
+  window.settingsScreen = () => {
+    const tabs = segmented([["about", t("settings")], ["settings", t("prefs")]], part, v => { part = v; buzz(); render(); window.scrollTo(0,0); });
+    if (part === "about") return [h("h1", {}, t("settings")), tabs, ...aboutPart()];
+    const [, ...rest] = settings(); // without its own heading
+    return [h("h1", {}, t("prefs")), tabs, ...rest];
+  };
+  render();
+})();

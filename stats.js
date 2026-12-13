@@ -133,7 +133,7 @@
       h("div", {}, t("usageNote")),
       h("div", {class:"row"},
         button(t("gotIt"), () => { try { localStorage.setItem("vaada-told", "1"); } catch {} bar.remove(); }),
-        button(t("settings"), () => go("settings"))));
+        button(t("prefs"), () => window.openPrefs ? openPrefs() : go("settings"))));
     document.getElementById("app").before(bar);
   }
 

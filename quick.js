@@ -2,7 +2,7 @@
 (() => {
   Object.assign(STRINGS, {
     quick:["Quick expense","झटपट खर्च"], tapCat:["Type the amount, then tap what it was for. It saves at once.","रकम लिखें, फिर किस पर खर्च हुआ वह दबाएँ। तुरंत सहेज जाएगा।"],
-    again:["Add again with one tap","एक टैप में फिर जोड़ें"], close:["Close","बंद करें"], undo:["Undo","वापस लें"], removed:["Removed","हटा दिया"],
+    addAgain:["Add again with one tap","एक टैप में फिर जोड़ें"], close:["Close","बंद करें"], undo:["Undo","वापस लें"], removed:["Removed","हटा दिया"],
     shortcuts:["Shortcuts","शॉर्टकट"],
     sc1:["⚡ Quick expense button on Home and Money.","⚡ होम और खर्च पर झटपट खर्च बटन।"],
     sc2:["Double-tap the Money tab at the bottom.","नीचे खर्च बटन को दो बार दबाएँ।"],
@@ -70,7 +70,7 @@
       h("div", {class:"chips"}, ...choose(PAYMENTS, pay, p => t(p), p => pay = p)),
       h("p", {class:"sub"}, t("tapCat")),
       h("div", {class:"catgrid"}, ...CATEGORIES.map(([c, mark]) => h("button", {type:"button", onclick:() => pick(c)}, h("span", {}, mark), categoryName(c)))),
-      repeat.length > 0 && h("p", {class:"sub"}, t("again")),
+      repeat.length > 0 && h("p", {class:"sub"}, t("addAgain")),
       repeat.length > 0 && h("div", {class:"chips"}, ...repeat.map(e =>
         button(icon(e.cat) + " " + (e.note || categoryName(e.cat)) + " " + rupees(e.amount), () => add({amount:e.amount, cat:e.cat, pay:e.pay, note:e.note})))));
     sheet = h("div", {class:"sheet", onclick:e => { if (e.target === sheet) close(); }}, panel);
