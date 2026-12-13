@@ -631,7 +631,7 @@ function settingsScreen(){
     try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + "-unreadable"); localStorage.removeItem(SPEND); localStorage.removeItem(SPEND + "-unreadable"); localStorage.removeItem(BUDGET); } catch {}
     toast(t("erased")); go("home");
   }, "danger");
-  return [h("h1", {}, t("settings")), ...(window.accountSection ? window.accountSection() : []), ...(window.shortcutsSection ? window.shortcutsSection() : []), h("h2", {}, t("language")),
+  return [h("h1", {}, t("settings")), ...(window.accountSection ? window.accountSection() : []), ...(window.shortcutsSection ? window.shortcutsSection() : []), ...(window.statsSection ? window.statsSection() : []), h("h2", {}, t("language")),
     segmented([["en","English"],["hi","हिन्दी"]], lang, v => { lang = v; try { localStorage.setItem(LANG, v); } catch {} render(); }),
     h("h2", {}, t("backup")), h("p", {class:"sub"}, t("backupNote")),
     h("div", {class:"row"}, button(t("saveBackup"), saveBackup, "primary"), button(t("restore"), () => file.click())), file,
@@ -664,5 +664,6 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
 <script src="expenses.js"></script>
 <script src="account.js"></script>
 <script src="quick.js"></script>
+<script src="stats.js"></script>
 </body>
 </html>
