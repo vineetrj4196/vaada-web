@@ -16,7 +16,7 @@
   const DARK = [["#1f2550","#6d6af5"],["#172554","#93b4ff"],["#2e1065","#c4a5ff"],["#431407","#ffb07a"],["#083344","#67e3f0"],["#500724","#ff9cc0"]];
   const colorFor = name => {
     let n = 0; for (const ch of name.toLowerCase()) n = (n * 31 + ch.codePointAt(0)) >>> 0;
-    return (matchMedia("(prefers-color-scheme: dark)").matches ? DARK : COLORS)[n % COLORS.length];
+    return ((document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches) ? DARK : COLORS)[n % COLORS.length];
   };
 
   const card0 = window.card;

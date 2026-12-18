@@ -43,7 +43,7 @@
     if (answer) {
       const line = nameOf(i) + ": " + (answer === "yes" ? t("saidYes") : t("wantsDate") + " (" + nice(newDate) + ")");
       i.log.push(stamp() + " · " + line);
-      toast(line);
+      if (!window.notifyPref || notifyPref("replies")) toast(line);
     }
     save(); redraw();
   }

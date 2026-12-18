@@ -61,6 +61,8 @@
     render();
   }
 
+  // For the Settings switch.
+  window.pushControl = {supported, iphoneBrowser, isOn, turnOn, turnOff};
   window.pushSection = () => {
     if (!config.url || !config.push) return [];
     const head = [h("h2", {}, t("pushTitle")), h("p", {class:"sub"}, t("pushNote"))];
