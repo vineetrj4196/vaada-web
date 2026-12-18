@@ -24,7 +24,7 @@
     return text ? JSON.parse(text) : null;
   }
   const failed = e => toast(t(e && e.status === 404 ? "notReady" : "linkFail"));
-  const sentAs = i => i.date + "|" + i.text;
+  const sentAs = i => i.date + "|" + i.text + (i.amount ? "|" + i.amount : "");
   const linkFor = i => new URL("confirm.html", location.href.split(/[?#]/)[0]).href + "#" + i.share.id + (lang === "hi" ? ".hi" : "");
   const remove = share => call("share_delete", {p_id:share.id, p_secret:share.secret}).catch(() => {});
 
@@ -58,11 +58,15 @@
     }
   };
 
-  async function make(i, name, btn) {
+  async function make(i, name, btn, upi) {
+    // With an amount, the link can also carry your UPI ID so they can pay from the page.
+    if (upi && window.saveUpi && !saveUpi(upi, (window.myUpi && myUpi() || {}).name || name)) return toast(t("upiBad"));
     btn.classList.add("busy");
     try {
       try { localStorage.setItem(NAME, name); } catch {}
-      const made = await call("share_create", {p_body:i.text.slice(0, 300), p_from:name.slice(0, 40), p_due:i.date});
+      const body = {p_body:i.text.slice(0, 300), p_from:name.slice(0, 40), p_due:i.date};
+      const vpa = i.amount && window.myUpi && myUpi();
+      const made = await call("share_create", i.amount ? {...body, p_amount:i.amount, p_upi:vpa ? vpa.id : ""} : body);
       if (i.share) remove(i.share);
       i.share = {id:made.id, secret:made.secret, sent:sentAs(i), answer:"", newDate:""};
       save(); render();
@@ -88,12 +92,14 @@
     const title = h("h2", {}, t("askTitle"));
     if (!i.share || stale) {
       const name = h("input", {placeholder:t("yourName"), "aria-label":t("yourName"), maxlength:"40", value:read(NAME) || ""});
-      const btn = button(t("makeLink"), () => make(i, name.value.trim(), btn), "primary");
-      return [title, stale && h("p", {class:"sub"}, t("changed")), name, h("div", {class:"row"}, btn), h("p", {class:"sub"}, t("askNote"))];
+      const upi = i.amount > 0 && window.myUpi && h("input", {placeholder:t("upiId"), "aria-label":t("upiId"), autocomplete:"off", autocapitalize:"off",
+        maxlength:"97", value:(myUpi() || {}).id || "", style:"margin-top:8px"});
+      const btn = button(t("makeLink"), () => make(i, name.value.trim(), btn, upi ? upi.value.trim() : ""), "primary");
+      return [title, stale && h("p", {class:"sub"}, t("changed")), name, upi, h("div", {class:"row"}, btn), h("p", {class:"sub"}, t("askNote"))];
     }
     const link = linkFor(i);
-    const words = lang === "hi" ? `नमस्ते ${nameOf(i)}, कृपया पक्का करें: "${i.text}" (${nice(i.date)})। जवाब देने के लिए दबाएँ: ${link}`
-      : `Hi ${nameOf(i)}, please confirm: "${i.text}" by ${nice(i.date)}. Tap to reply: ${link}`;
+    const words = lang === "hi" ? `नमस्ते ${nameOf(i)}, कृपया पक्का करें: "${i.text}"${i.amount ? " (" + rupees(i.amount) + ")" : ""} (${nice(i.date)})। जवाब देने के लिए दबाएँ: ${link}`
+      : `Hi ${nameOf(i)}, please confirm: "${i.text}"${i.amount ? " (" + rupees(i.amount) + ")" : ""} by ${nice(i.date)}. Tap to reply: ${link}`;
     const state = i.share.answer === "yes" ? "✓ " + t("saidYes")
       : i.share.answer === "date" ? "📅 " + t("wantsDate") + ": " + nice(i.share.newDate) : "⏳ " + t("waiting");
     const ok = i.share.answer === "date" && button(t("acceptDate"), () => accept(i, ok), "primary");
@@ -103,7 +109,7 @@
       h("div", {class:"row"}, h("a", {class:"btn" + (i.share.answer ? "" : " primary"), target:"_blank", rel:"noopener", href:"https://wa.me/?text=" + encodeURIComponent(words)}, t("sendLink"))),
       h("div", {class:"row"}, button(t("copyLink"), async () => {
         try { await navigator.clipboard.writeText(link); toast(t("copied")); } catch { toast(link); }
-      }), button(t("checkReply"), () => checkShares(i)))];
+      }), button(t("checkReply"), async e => { const b = e.currentTarget; b.classList.add("busy"); try { await checkShares(i); } finally { b.classList.remove("busy"); } }))];
   };
 
   window.shareBadge = i => !i.share || i.done ? "" : i.share.answer === "yes" ? " · ✓ " + t("saidYes")

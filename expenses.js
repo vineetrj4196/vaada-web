@@ -17,6 +17,11 @@ Object.assign(STRINGS, {
 });
 
 const categoryName = c => t(c === "home" ? "house" : c);
+// Tile and switch contents: a big icon above the name, and an icon for each way to pay.
+const PAY_ICON = {upi:"📱", cash:"💵", card:"💳"};
+const catTile = c => h("span", {class:"tile-in"}, h("span", {class:"ico", "aria-hidden":"true"}, icon(c)), h("span", {}, categoryName(c)));
+const payTile = p => h("span", {class:"tile-in"}, h("span", {"aria-hidden":"true"}, PAY_ICON[p]), h("span", {}, t(p)));
+const marked = (buttons, values) => { buttons.forEach((b, x) => b.dataset.cat = values[x]); return buttons; };
 const icon = c => CATEGORIES.find(x => x[0] === c)[1];
 
 // Accepts only well-formed entries, from storage, backup files or the account.
@@ -114,7 +119,7 @@ function exportCsv(){
   const rows = [["Date","Amount","Category","Paid by","Note"], ...expenses.slice().sort((a,b) => a.date.localeCompare(b.date))
     .map(e => [e.date, e.amount, categoryName(e.cat), t(e.pay), e.note])];
   const url = URL.createObjectURL(new Blob(["﻿" + rows.map(r => r.map(cell).join(",")).join("\r\n")], {type:"text/csv"}));
-  h("a", {href:url, download:"vaada-expenses-" + plus(0) + ".csv"}).click();
+  h("a", {href:url, download:"vowtrail-expenses-" + plus(0) + ".csv"}).click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
@@ -124,8 +129,8 @@ window.expensesScreen = () => {
 
   const amount = h("input", {id:"amount", class:"amount", inputmode:"decimal", autocomplete:"off", placeholder:"₹ 0", value:draft.amount,
     oninput:e => draft.amount = e.target.value, onkeydown:e => { if (e.key === "Enter") submitExpense(); }});
-  const cats = choose(CATEGORIES.map(c => c[0]), draft.cat, c => icon(c) + " " + categoryName(c), c => draft.cat = c);
-  const pays = choose(PAYMENTS, draft.pay, p => t(p), p => draft.pay = p);
+  const cats = marked(choose(CATEGORIES.map(c => c[0]), draft.cat, catTile, c => draft.cat = c), CATEGORIES.map(c => c[0]));
+  const pays = choose(PAYMENTS, draft.pay, payTile, p => draft.pay = p);
   const note = h("input", {placeholder:t("noteOpt"), "aria-label":t("noteOpt"), value:draft.note, oninput:e => draft.note = e.target.value});
   const date = h("input", {type:"date", "aria-label":t("when"), value:draft.date || plus(0), onchange:e => draft.date = e.target.value});
 
@@ -170,8 +175,8 @@ window.expensesScreen = () => {
     h("div", {class:"hero"}, h("small", {}, t("spentMonth")), h("strong", {class:"big"}, rupees(total(inMonth(plus(0).slice(0,7))))),
       h("small", {}, t("spentToday") + ": " + rupees(today)), meter(total(inMonth(plus(0).slice(0,7))))),
     h("div", {class:"card"}, amount,
-      h("label", {}, t("category")), h("div", {class:"chips"}, ...cats),
-      h("label", {}, t("paidBy")), h("div", {class:"chips"}, ...pays),
+      h("label", {}, t("category")), h("div", {class:"cats", role:"group", "aria-label":t("category")}, ...cats),
+      h("label", {}, t("paidBy")), h("div", {class:"pays", role:"group", "aria-label":t("paidBy")}, ...pays),
       h("div", {class:"row"}, note), h("div", {class:"row"}, date),
       h("div", {class:"row"}, draft.id && button(t("cancel"), () => { draft = blank(); render(); }),
         button(t(draft.id ? "saveChange" : "addSpend"), submitExpense, "primary")),

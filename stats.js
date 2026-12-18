@@ -14,9 +14,9 @@
 
   Object.assign(STRINGS, {
     usage:["Usage count","उपयोग की गिनती"],
-    usageNote:["Vaada records which screens and buttons you use, your country and time zone, app or browser, and which shared link you came from. If you are signed in, this is linked to your email so the maker can see how the app is used. What you type is not included. You can turn this off.",
-      "Vaada दर्ज करता है कि आप कौन से स्क्रीन और बटन इस्तेमाल करते हैं, आपका देश और टाइम ज़ोन, ऐप या ब्राउज़र, और किस लिंक से आए। साइन इन होने पर यह आपके ईमेल से जुड़ता है। आपका लिखा कुछ नहीं जाता। आप इसे बंद कर सकते हैं।"],
-    gotIt:["OK","ठीक है"], settings:["Settings","सेटिंग"],
+    usageNote:["Vowtrail records which screens and buttons you use, your country and time zone, app or browser, and which shared link you came from. If you are signed in, this is linked to your email so the maker can see how the app is used. What you type is not included. You can turn this off.",
+      "Vowtrail दर्ज करता है कि आप कौन से स्क्रीन और बटन इस्तेमाल करते हैं, आपका देश और टाइम ज़ोन, ऐप या ब्राउज़र, और किस लिंक से आए। साइन इन होने पर यह आपके ईमेल से जुड़ता है। आपका लिखा कुछ नहीं जाता। आप इसे बंद कर सकते हैं।"],
+    gotIt:["OK","ठीक है"], settings:["Settings","सेटिंग"], prefs:["Settings","सेटिंग"],
     countOn:["Counting is on","गिनती चालू है"], countOff:["Counting is off","गिनती बंद है"]
   });
 

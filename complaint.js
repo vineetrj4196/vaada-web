@@ -7,6 +7,8 @@
     cmpTicket:["Ticket or order number (if any)","टिकट या ऑर्डर नंबर (अगर हो)"],
     cmpCall:["Call consumer helpline 1915","उपभोक्ता हेल्पलाइन 1915 पर कॉल करें"],
     cmpSite:["consumerhelpline.gov.in","consumerhelpline.gov.in"],
+    cmpAI:["✨ Improve with AI","✨ AI से बेहतर करें"],
+    cmpAINote:["Sends this complaint to an AI service to reword it. Needs sign-in.","इसे बेहतर लिखने के लिए शिकायत AI सेवा को भेजी जाती है। साइन इन ज़रूरी।"],
     cmpCheck:["Check the message before sending. 1915 is India's National Consumer Helpline.","भेजने से पहले संदेश जाँच लें। 1915 भारत की राष्ट्रीय उपभोक्ता हेल्पलाइन है।"]
   });
 
@@ -51,10 +53,17 @@
     ticket.onchange = () => { i.ticket = ticket.value.trim(); save(); };
     text.oninput = link;
     write();
+    const polish = window.aiPolish && button(t("cmpAI"), async () => {
+      polish.classList.add("busy");
+      try { const better = await aiPolish(text.value); if (better) { text.value = better; link(); } }
+      catch (e) { toast(t(e.why || "aiFail")); }
+      polish.classList.remove("busy");
+    });
     return [...head, company, ticket, text,
       h("div", {class:"row"}, send, button(t("copy"), async () => {
         try { await navigator.clipboard.writeText(text.value); toast(t("copied")); } catch { text.select(); }
       })),
+      window.aiPolish && h("div", {class:"row"}, polish), window.aiPolish && h("p", {class:"sub"}, t("cmpAINote")),
       h("div", {class:"row"}, h("a", {class:"btn", href:"tel:1915"}, "📞 " + t("cmpCall"))),
       h("div", {class:"row"}, h("a", {class:"btn", target:"_blank", rel:"noopener", href:"https://consumerhelpline.gov.in"}, t("cmpSite"))),
       h("p", {class:"sub"}, t("cmpCheck"))];

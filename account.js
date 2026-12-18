@@ -22,7 +22,7 @@
   });
   Object.assign(STRINGS, {
     linkBad:["That sign-in link did not work. Ask for a new code.","लिंक से साइन इन नहीं हुआ। नया कोड मंगाएँ।"],
-    useCode:["To sign in, open Vaada, go to Settings and use the code from the email.","साइन इन के लिए Vaada खोलें, सेटिंग में ईमेल वाला कोड लिखें।"]
+    useCode:["To sign in, open Vowtrail, go to Settings and use the code from the email.","साइन इन के लिए Vowtrail खोलें, सेटिंग में ईमेल वाला कोड लिखें।"]
   });
 
   const stored = () => { try { return JSON.parse(localStorage.getItem(SESSION)); } catch { return null; } };
@@ -50,6 +50,8 @@
     catch (e) { if (e.status === 400 || e.status === 401) drop(); throw e; }
     return session.access;
   }
+  // For other parts of the app: a fresh sign-in token, or null when signed out.
+  window.signedInToken = async () => session ? token().catch(() => null) : null;
 
   // Newest change wins, for every promise and every deletion.
   async function syncOnce(){

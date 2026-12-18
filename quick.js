@@ -6,7 +6,7 @@
     shortcuts:["Shortcuts","शॉर्टकट"],
     sc1:["⚡ Quick expense button on Home and Money.","⚡ होम और खर्च पर झटपट खर्च बटन।"],
     sc2:["Double-tap the Money tab at the bottom.","नीचे खर्च बटन को दो बार दबाएँ।"],
-    sc3:["Android: press and hold the Vaada icon, then choose Add expense.","Android: Vaada आइकन दबाकर रखें, फिर Add expense चुनें।"],
+    sc3:["Android: press and hold the Vowtrail icon, then choose Add expense.","Android: Vowtrail आइकन दबाकर रखें, फिर Add expense चुनें।"],
     sc4:["iPhone: in the Shortcuts app, make a shortcut with Open URLs using the link below. Then Settings, Accessibility, Touch, Back Tap, Double Tap, choose it. It opens in Safari, so sign in there once to keep both in step.",
       "iPhone: Shortcuts ऐप में नीचे वाले लिंक से Open URLs शॉर्टकट बनाएँ। फिर Settings, Accessibility, Touch, Back Tap, Double Tap में उसे चुनें। यह Safari में खुलता है, इसलिए वहाँ एक बार साइन इन करें।"],
     sc5:["Computer: press E.","कंप्यूटर: E दबाएँ।"], copyLink:["Copy quick link","लिंक कॉपी करें"]
@@ -67,9 +67,9 @@
       h("div", {class:"padhead"}, h("b", {}, "⚡ " + t("quick")), button("✕", close, "", {"aria-label":t("close")})),
       shown,
       h("div", {class:"pad"}, ...["1","2","3","4","5","6","7","8","9",".","0","⌫"].map(k => button(k, () => press(k)))),
-      h("div", {class:"chips"}, ...choose(PAYMENTS, pay, p => t(p), p => pay = p)),
+      h("div", {class:"pays", role:"group", "aria-label":t("paidBy")}, ...choose(PAYMENTS, pay, payTile, p => pay = p)),
       h("p", {class:"sub"}, t("tapCat")),
-      h("div", {class:"catgrid"}, ...CATEGORIES.map(([c, mark]) => h("button", {type:"button", onclick:() => pick(c)}, h("span", {}, mark), categoryName(c)))),
+      h("div", {class:"cats"}, ...CATEGORIES.map(([c]) => h("button", {type:"button", "data-cat":c, onclick:() => pick(c)}, catTile(c)))),
       repeat.length > 0 && h("p", {class:"sub"}, t("addAgain")),
       repeat.length > 0 && h("div", {class:"chips"}, ...repeat.map(e =>
         button(icon(e.cat) + " " + (e.note || categoryName(e.cat)) + " " + rupees(e.amount), () => add({amount:e.amount, cat:e.cat, pay:e.pay, note:e.note})))));

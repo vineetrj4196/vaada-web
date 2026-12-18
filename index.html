@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vaada</title>
+<title>Vowtrail</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Vaada">
-<meta name="theme-color" content="#0f6b57">
+<meta name="apple-mobile-web-app-title" content="Vowtrail">
+<meta name="theme-color" content="#3730a3">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{--bg:#f3f5f4;--card:#fff;--ink:#10221d;--mute:#5d6f69;--line:#e1e8e5;--brand:#0b7a61;--brand2:#14b88a;--on:#fff;--tint:#e3f4ee;--late:#d63d23;--today:#a86a00;--shadow:0 6px 20px #0b3b2e14}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1210;--card:#152019;--ink:#eef6f2;--mute:#94a9a1;--line:#24332d;--brand:#34d3a4;--brand2:#0f9c77;--on:#04231a;--tint:#14342a;--late:#ff8a70;--today:#f2bb4b;--shadow:0 6px 20px #0006}}
+:root{--bg:#f4f5fb;--card:#fff;--ink:#151832;--mute:#5f6481;--line:#e3e5f2;--brand:#4338ca;--brand2:#2563eb;--on:#fff;--tint:#e8eafd;--late:#d63d23;--today:#a86a00;--shadow:0 6px 20px #1e1b4b14}
+@media (prefers-color-scheme:dark){:root{--bg:#0c0e1c;--card:#161a30;--ink:#eef0ff;--mute:#9aa0c4;--line:#262b48;--brand:#6d6af5;--brand2:#3b82f6;--on:#ffffff;--tint:#1f2550;--late:#ff8a70;--today:#f2bb4b;--shadow:0 6px 20px #0006}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif}
 main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 108px)}
@@ -28,14 +29,14 @@ button,a.btn{position:relative;overflow:hidden;font:inherit;font-weight:700;curs
 button:active,a.btn:active{transform:scale(.95)}
 .ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.22;pointer-events:none;transform:scale(0);animation:ripple .5s ease-out forwards}
 @keyframes ripple{to{transform:scale(1);opacity:0}}
-.primary{background:linear-gradient(135deg,var(--brand),var(--brand2))!important;border-color:transparent!important;color:var(--on)!important;box-shadow:0 8px 18px #0b7a6140}
+.primary{background:linear-gradient(135deg,var(--brand),var(--brand2))!important;border-color:transparent!important;color:var(--on)!important;box-shadow:0 8px 18px #4338ca40}
 .danger{color:var(--late)!important}
 :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
 .row>*{flex:1;min-width:0}
 .seg{display:flex;gap:5px;background:var(--card);border:1.5px solid var(--line);padding:5px;border-radius:18px}
 .seg button{flex:1;min-width:0;border:0;background:transparent;color:var(--mute);min-height:42px;border-radius:13px}
-.seg button[aria-pressed="true"]{background:var(--brand);color:var(--on);box-shadow:0 4px 12px #0b7a6140}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--on);box-shadow:0 4px 12px #4338ca40}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chips button{min-height:40px;border-radius:99px;padding:8px 14px;font-size:14px}
 .chips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--on)}
@@ -61,10 +62,10 @@ button:active,a.btn:active{transform:scale(.95)}
 .item .price{flex:none;display:block}
 .monthrow{display:flex;width:100%;justify-content:space-between;gap:10px;margin-top:8px}
 .monthrow[aria-pressed="true"]{border-color:var(--brand);background:var(--tint)}
-.hero{background:linear-gradient(135deg,#0b7a61,#14b88a);color:#fff;border-radius:26px;padding:20px;margin-bottom:12px;box-shadow:0 14px 30px #0b7a6145}
+.hero{background:linear-gradient(135deg,#4338ca,#2563eb);color:#fff;border-radius:26px;padding:20px;margin-bottom:12px;box-shadow:0 14px 30px #4338ca45}
 .hero small{display:block;font-weight:600;opacity:.9}
 .hero strong{display:block;font-size:24px;line-height:1.25;margin:4px 0 14px;letter-spacing:-.4px}
-.hero button{background:#fff;color:#075e4a;border:0}
+.hero button{background:#fff;color:#3730a3;border:0}
 .tiles{display:flex;gap:10px;margin-bottom:14px}
 .tiles button{flex:1;flex-direction:column;align-items:flex-start;gap:0;padding:12px 14px;border-radius:20px;border-width:2px}
 .tiles b{font-size:28px;line-height:1.1}
@@ -87,11 +88,11 @@ button:active,a.btn:active{transform:scale(.95)}
 .log div{padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .log div:first-child{border:0}
 .log img{display:block;max-width:100%;border-radius:14px;margin-top:6px}
-nav{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:496px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:0 10px 30px #0b3b2e2e;display:flex;padding:6px;z-index:2}
+nav{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:496px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:0 10px 30px #1e1b4b2e;display:flex;padding:6px;z-index:2}
 nav button{flex:1;border:0;background:transparent;flex-direction:column;gap:2px;font-size:11px;color:var(--mute);border-radius:20px;padding:6px 2px}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-current="page"]{color:var(--brand);background:var(--tint)}
-nav button:nth-child(3) svg{box-sizing:content-box;width:20px;height:20px;padding:6px;margin-top:-4px;border-radius:50%;background:linear-gradient(135deg,#0b7a61,#14b88a);stroke:#fff;box-shadow:0 6px 14px #0b7a6160}
+nav button:nth-child(3) svg{box-sizing:content-box;width:20px;height:20px;padding:6px;margin-top:-4px;border-radius:50%;background:linear-gradient(135deg,#4338ca,#2563eb);stroke:#fff;box-shadow:0 6px 14px #4338ca60}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 100px);max-width:488px;margin:0 auto;background:var(--ink);color:var(--bg);padding:13px 16px;border-radius:16px;text-align:center;font-weight:600;animation:enter .25s;z-index:3}
 .confetti{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:4;animation:fall 1.4s ease-in forwards}
 @keyframes fall{to{transform:translate3d(var(--drift),105vh,0) rotate(720deg)}}
@@ -104,7 +105,7 @@ nav button:nth-child(3) svg{box-sizing:content-box;width:20px;height:20px;paddin
 .filterline button{min-height:40px;font-size:14px}
 /* Hover only where there is a mouse, so phones do not keep a button looking hovered */
 @media (hover:hover){
-  button:hover,a.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px #0b3b2e26}
+  button:hover,a.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px #1e1b4b26}
   .chips button[aria-pressed="false"]:hover,.seg button[aria-pressed="false"]:hover,nav button:hover{background:var(--tint);color:var(--ink)}
   .item:hover,.card button:hover,.tiles button:hover{border-color:var(--brand)}
   .item[data-state="late"]:hover{border-left-color:var(--late)}
@@ -151,6 +152,7 @@ button,a.btn{touch-action:manipulation}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.confetti{display:none}}
 </style>
+<link rel="stylesheet" href="ui.css">
 </head>
 <body>
 <div id="loader" role="status" aria-label="Loading"><img src="icon-192.png" alt="" width="96" height="96"><span class="spin"></span></div>
@@ -187,7 +189,7 @@ const STRINGS = {
   language:["Language","भाषा"], backup:["Backup","बैकअप"],
   backupNote:["Your promises are only on this phone. Save a backup file now and then.","आपके वादे सिर्फ़ इस फ़ोन में हैं। समय-समय पर बैकअप फ़ाइल रखें।"],
   saveBackup:["Save backup","बैकअप रखें"], restore:["Restore backup","बैकअप वापस लाएँ"], restored:["Backup restored","बैकअप वापस आ गया"],
-  badBackup:["That is not a Vaada backup file.","यह Vaada बैकअप फ़ाइल नहीं है।"],
+  badBackup:["That is not a Vowtrail backup file.","यह Vowtrail बैकअप फ़ाइल नहीं है।"],
   google:["Google Calendar","Google कैलेंडर"], install:["Install on your phone","फ़ोन में इंस्टॉल करें"],
   installIphone:["iPhone: open in Safari, tap Share, then Add to Home Screen.","iPhone: Safari में खोलें, Share दबाएँ, फिर Add to Home Screen।"],
   installAndroid:["Android: open in Chrome, tap the ⋮ menu, then Install app or Add to Home screen.","Android: Chrome में खोलें, ⋮ मेनू दबाएँ, फिर Install app या Add to Home screen।"],
@@ -195,11 +197,15 @@ const STRINGS = {
   heroLate:["Late promises:","वादे देर से हैं:"], followUp:["Time to follow up.","अब पूछने का समय है।"], heroToday:["due today. Stay on top of it.","आज के वादे। ध्यान रखें।"],
   heroClear:["All clear. Nothing is overdue.","सब ठीक है। कुछ भी बाकी नहीं।"], heroStart:["Never forget a promise again.","अब कोई वादा नहीं भूलेगा।"],
   addNew:["Add a promise","वादा जोड़ें"], wellDone:["Promise kept!","वादा पूरा हुआ!"],
+  amountOpt:["Amount (optional)","रकम (ज़रूरी नहीं)"], owedToMe:["Owed to you","आपको मिलना है"], iOwe:["You owe","आपको देना है"],
   movedLine:["Date moved","तारीख़ बदली"], movedOnce:["Date moved once","तारीख़ 1 बार बदली"], movedMany:["Date moved # times","तारीख़ # बार बदली"],
+  tagline:["Promise. Track. Keep.","वादा। याद। पूरा।"],
   eraseAll:["Delete all my data","मेरा सारा डेटा हटाएँ"], erased:["All data deleted","सारा डेटा हट गया"], someone:["Someone","कोई"]
 };
 const t = k => STRINGS[k][lang === "hi" ? 1 : 0];
 const locale = () => lang === "hi" ? "hi-IN" : "en-IN";
+// Money as text. expenses.js loads later, so this also works during the first draw.
+const inr = n => typeof rupees === "function" ? rupees(n) : "₹" + n;
 
 const iso = d => new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 const plus = n => { const d = new Date(); d.setDate(d.getDate()+n); return iso(d); };
@@ -228,7 +234,7 @@ function clean(list){
       id: Number(i.id) || Date.now() + Math.floor(Math.random()*1e6), side: i.side === "me" ? "me" : "they",
       who: String(i.who || "Someone"), text: i.text, date: i.date, done: !!i.done, doneOn: String(i.doneOn || ""),
       firm: Math.min(2, Math.max(0, Number(i.firm) || 0)), updated: Number(i.updated) || 0,
-      moved: Math.max(0, Math.floor(Number(i.moved) || 0)), ticket: String(i.ticket || "").slice(0, 40),
+      moved: Math.max(0, Math.floor(Number(i.moved) || 0)), amount: Math.min(1e9, Math.max(0, Math.round((Number(i.amount) || 0) * 100) / 100)), ticket: String(i.ticket || "").slice(0, 40),
       log: (Array.isArray(i.log) ? i.log : []).map(e => typeof e === "string" ? e :
         {at: String(e.at || ""), photo: String(e.photo || "")}).filter(e => typeof e === "string" || e.photo.startsWith("data:image/")),
       ...(i.share && /^[0-9a-f-]{36}$/.test(i.share.id) && /^[0-9a-f-]{36}$/.test(i.share.secret) && {share:{
@@ -293,7 +299,7 @@ document.addEventListener("pointerdown", e => {
 });
 const buzz = () => { if (navigator.vibrate) navigator.vibrate(12); };
 function celebrate(){
-  const colors = ["#14b88a","#ffb020","#ff6b57","#4f8cff","#b56cff"];
+  const colors = ["#2563eb","#ffb020","#ff6b57","#4f8cff","#b56cff"];
   for (let n = 0; n < 60; n++) {
     const bit = h("span", {class:"confetti", style:`left:${Math.random()*100}vw;background:${colors[n%5]};--drift:${(Math.random()-.5)*160}px;animation-delay:${Math.random()*.25}s`});
     document.body.append(bit);
@@ -329,7 +335,7 @@ function card(i){
   const [label, cls] = status(i);
   return h("button", {type:"button", class:"item" + (i.done ? " done" : ""), "data-state":cls, onclick:() => go("detail",{id:i.id})},
     h("span", {class:"avatar", "aria-hidden":"true"}, [...nameOf(i)][0].toUpperCase()),
-    h("span", {class:"text"}, h("b", {}, i.text), h("span", {class:"sub"}, nameOf(i) + " · "), h("span", {class:"sub " + cls}, label), h("span", {class:"sub"}, (window.shareBadge ? shareBadge(i) : "") + (i.moved && !i.done ? " · " + movedText(i.moved) : ""))),
+    h("span", {class:"text"}, h("b", {}, i.text), h("span", {class:"sub"}, nameOf(i) + " · "), h("span", {class:"sub " + cls}, label), h("span", {class:"sub"}, (i.amount ? " · " + inr(i.amount) : "") + (window.shareBadge ? shareBadge(i) : "") + (i.moved && !i.done ? " · " + movedText(i.moved) : ""))),
     h("span", {class:"chevron", "aria-hidden":"true"}, "›"));
 }
 function segmented(options, value, pick){
@@ -351,6 +357,15 @@ function homeList(box){
     if (group.length) box.append(h("h2", {}, t(key)), ...group.map(card));
   });
 }
+// How much money is still owed each way, from open promises with an amount.
+function owedLine(){
+  const sum = s => items.filter(i => !i.done && i.side === s).reduce((n, i) => n + Math.round((i.amount || 0) * 100), 0) / 100;
+  const mine = sum("they"), theirs = sum("me");
+  if (!mine && !theirs) return null;
+  return h("div", {class:"card", style:"display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap"},
+    mine ? h("span", {}, t("owedToMe") + " ", h("b", {}, inr(mine))) : null,
+    theirs ? h("span", {}, t("iOwe") + " ", h("b", {}, inr(theirs))) : null);
+}
 function homeScreen(){
   const mine = items.filter(i => i.side === side), hour = new Date().getHours();
   const late = items.filter(matches.late).length, today = items.filter(matches.today).length;
@@ -367,13 +382,14 @@ function homeScreen(){
   });
   const list = h("div");
   homeList(list);
-  return [h("div", {class:"brand"}, h("img", {src:"icon-192.png", alt:"", width:"40", height:"40"}), h("b", {}, "Vaada")),
+  return [h("div", {class:"brand"}, h("img", {src:"icon-192.png", alt:"", width:"40", height:"40"}), h("span", {}, h("b", {}, "Vowtrail"), h("small", {class:"tagline"}, t("tagline")))),
     h("div", {class:"hero"}, h("small", {}, t(hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening") + " 👋"),
       h("strong", {}, headline), button("＋ " + t("addNew"), () => go("form"))),
     window.openQuick && button("\u26a1 " + t("quick"), () => openQuick(), "primary quickbtn"),
     h("div", {class:"tiles"}, ...tiles),
     filter && h("div", {class:"filterline"}, h("span", {}, t("showing") + ": " + t(filter)), button(t("showAll"), () => { filter = ""; buzz(); render(); })),
     window.moneyCard && window.moneyCard(),
+    owedLine(),
     segmented([["they", t("they")], ["me", t("me")]], side, v => { side = v; buzz(); render(); }),
     h("input", {type:"search", placeholder:t("search"), "aria-label":t("search"), value:query, style:"margin-top:10px",
       oninput:e => { query = e.target.value; homeList(list); }}),
@@ -464,12 +480,14 @@ function readAloud(words, btn, bar){
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopVoice(); });
 
 function formScreen(){
-  const old = view.id ? current() : null;
-  let picked = !!old, chosenSide = old ? old.side : side;
-  const date = h("input", {type:"date", id:"date", value: old ? old.date : plus(1), onchange:() => { picked = true; mark(); }});
-  const text = h("textarea", {id:"text", rows:"2", placeholder:t("example"), value: old ? old.text : "",
+  const old = view.id ? current() : null, pre = (!old && window.prefill) || {};
+  window.prefill = null;
+  let picked = !!old || !!pre.date, chosenSide = old ? old.side : pre.side || side;
+  const date = h("input", {type:"date", id:"date", value: old ? old.date : pre.date || plus(1), onchange:() => { picked = true; mark(); }});
+  const text = h("textarea", {id:"text", rows:"2", placeholder:t("example"), value: old ? old.text : pre.text || "",
     oninput:() => { const found = parseDate(text.value); if (!picked && found) { date.value = found; mark(); } }});
-  const who = h("input", {id:"who", list:"names", autocomplete:"off", value: old ? nameOf(old) : ""});
+  const who = h("input", {id:"who", list:"names", autocomplete:"off", value: old ? nameOf(old) : pre.who || ""});
+  const money = h("input", {id:"money", inputmode:"decimal", autocomplete:"off", placeholder:"₹ 0", value: old ? old.amount || "" : pre.amount || ""});
   const names = h("datalist", {id:"names"}, ...[...new Set(items.map(i => i.who))].map(n => h("option", {value:n})));
   const sides = h("div");
   const drawSides = () => sides.replaceChildren(segmented([["they", t("they")], ["me", t("me")]], chosenSide, v => { chosenSide = v; drawSides(); }));
@@ -480,9 +498,10 @@ function formScreen(){
   mark();
   function submit(){
     if (!text.value.trim()) { toast(t("need")); text.focus(); return; }
-    const item = old || {id:Date.now(), done:false, doneOn:"", firm:0, log:[], moved:0, ticket:""};
+    const item = old || {id:Date.now(), done:false, doneOn:"", firm:0, log:[], moved:0, ticket:"", amount:0};
     const before = old && {...old, log:[...old.log]};
-    Object.assign(item, {side:chosenSide, who:who.value.trim() || "Someone", text:text.value.trim(), date:date.value || plus(1)});
+    Object.assign(item, {side:chosenSide, who:who.value.trim() || "Someone", text:text.value.trim(), date:date.value || plus(1),
+      amount:Math.min(1e9, Math.max(0, Math.round((Number(money.value.replace(/[,\s₹]/g, "")) || 0) * 100) / 100))});
     item.log.push(stamp() + " · " + t("saved") + " (" + nice(item.date) + ")");
     if (old) noteMove(item, before.date); else items.push(item);
     if (!save()) { if (old) Object.assign(old, before); else items.pop(); return; }
@@ -491,10 +510,11 @@ function formScreen(){
   const bar = voiceBar();
   const speak = button("🎤 " + t("speak"), () => listen(text, speak, bar));
   const hear = button("🔊 " + t("listen"), () => readAloud(text.value, hear, bar));
-  return [h("h1", {}, t(old ? "edit" : "add")), sides,
+  return [h("h1", {}, t(old ? "edit" : "add")), !old && window.pasteButton && pasteButton(), sides,
     h("label", {for:"text"}, t("what")), text, h("div", {class:"row"}, speak, hear), bar, h("p", {class:"sub"}, t("mic")),
     h("label", {for:"who"}, t("who")), who, names,
     h("label", {for:"date"}, t("when")), date, h("div", {class:"chips"}, ...quick),
+    h("label", {for:"money"}, t("amountOpt")), money,
     h("div", {class:"row", style:"margin-top:20px"},
       button(t("cancel"), () => old ? go("detail",{id:old.id}) : go("home")), button(t("save"), submit, "primary"))];
 }
@@ -512,19 +532,20 @@ function message(i){
     `Hi ${who}, following up again on "${i.text}" (${d}). Please confirm a definite date.`,
     `${who}, "${i.text}" was due ${d} and is still pending. I have a record of our follow-ups. Please resolve it.`][i.firm];
 }
+const messageWithPay = i => message(i) + (window.upiNote ? upiNote(i) : "");
 function calendarFile(i){
   const esc = s => s.replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
   const day = i.date.replaceAll("-","");
-  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Vaada//EN","BEGIN:VEVENT",
-    "UID:vaada-" + i.id + "-" + day, "DTSTAMP:" + new Date().toISOString().replace(/[-:]|\.\d{3}/g,""),
-    "DTSTART;VALUE=DATE:" + day, "SUMMARY:" + esc("Vaada: " + i.text + " (" + nameOf(i) + ")"),
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Vowtrail//EN","BEGIN:VEVENT",
+    "UID:vowtrail-" + i.id + "-" + day, "DTSTAMP:" + new Date().toISOString().replace(/[-:]|\.\d{3}/g,""),
+    "DTSTART;VALUE=DATE:" + day, "SUMMARY:" + esc("Vowtrail: " + i.text + " (" + nameOf(i) + ")"),
     "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:" + esc(i.text),"TRIGGER:PT9H","END:VALARM",
     "END:VEVENT","END:VCALENDAR"].join("\r\n");
 }
 let calendarUrl;
 function googleLink(i){
   const end = new Date(i.date + "T00:00"); end.setDate(end.getDate()+1);
-  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("Vaada: " + i.text + " (" + nameOf(i) + ")") +
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("Vowtrail: " + i.text + " (" + nameOf(i) + ")") +
     "&dates=" + i.date.replaceAll("-","") + "/" + iso(end).replaceAll("-","");
 }
 
@@ -553,7 +574,7 @@ function detailScreen(){
   if (calendarUrl) URL.revokeObjectURL(calendarUrl);
   calendarUrl = URL.createObjectURL(new Blob([calendarFile(i)], {type:"text/calendar"}));
   const wa = h("a", {class:"btn primary", target:"_blank", rel:"noopener"}, t("whatsapp"));
-  const msg = h("textarea", {rows:"4", "aria-label":t("message"), value:message(i)});
+  const msg = h("textarea", {rows:"4", "aria-label":t("message"), value:messageWithPay(i)});
   const setLink = () => wa.href = "https://wa.me/?text=" + encodeURIComponent(msg.value);
   msg.oninput = setLink; setLink();
   const bar = voiceBar();
@@ -566,15 +587,15 @@ function detailScreen(){
     items = items.filter(x => x !== i); save(); go("home");
   }, "danger");
   return [button("‹ " + t("back"), () => go("home")),
-    h("div", {class:"card", style:"margin-top:12px"}, h("b", {style:"font-size:20px;overflow-wrap:anywhere"}, i.text),
-      h("div", {class:"sub"}, (i.side === "me" ? t("me") : t("they")) + " · " + nameOf(i)), h("div", {class:"sub " + cls}, label), i.moved > 0 && h("div", {class:"sub late"}, movedText(i.moved))),
+    h("div", {class:"card", style:"margin-top:12px"}, h("b", {class:"usertext", style:"font-size:20px;overflow-wrap:anywhere"}, i.text),
+      h("div", {class:"sub"}, (i.side === "me" ? t("me") : t("they")) + " · " + nameOf(i) + (i.amount ? " · " + inr(i.amount) : "")), h("div", {class:"sub " + cls}, label), i.moved > 0 && h("div", {class:"sub late"}, movedText(i.moved))),
     h("div", {class:"row"}, button(t(i.done ? "reopen" : "markDone"), () => {
       i.done = !i.done; i.doneOn = i.done ? plus(0) : "";
       if (i.done) { celebrate(); toast(t("wellDone")); }
       addEntry(i, stamp() + " · " + t(i.done ? "markDone" : "reopen"));
     }, "primary")),
     h("div", {class:"row"}, button(t("edit"), () => go("form",{id:i.id})), del),
-    !i.done && h("div", {class:"row"}, h("a", {class:"btn", href:calendarUrl, download:"vaada-reminder.ics"}, "⏰ " + t("remind"))),
+    !i.done && h("div", {class:"row"}, h("a", {class:"btn", href:calendarUrl, download:"vowtrail-reminder.ics"}, "⏰ " + t("remind"))),
     // Android phones often only download a calendar file, so offer Google Calendar too.
     !i.done && h("div", {class:"row"}, h("a", {class:"btn", target:"_blank", rel:"noopener", href:googleLink(i)}, "📅 " + t("google"))),
     !i.done && h("p", {class:"sub"}, t("remindNote")),
@@ -610,7 +631,7 @@ function peopleScreen(){
 }
 
 async function saveBackup(){
-  const name = "vaada-backup-" + plus(0) + ".json";
+  const name = "vowtrail-backup-" + plus(0) + ".json";
   const all = {app:"vaada", version:2, promises:items, expenses, budget:read(BUDGET) || ""};
   const file = new File([JSON.stringify(all)], name, {type:"application/json"});
   if (navigator.canShare && navigator.canShare({files:[file]})) {
@@ -646,7 +667,7 @@ function settingsScreen(){
     try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + "-unreadable"); localStorage.removeItem(SPEND); localStorage.removeItem(SPEND + "-unreadable"); localStorage.removeItem(BUDGET); } catch {}
     toast(t("erased")); go("home");
   }, "danger");
-  return [h("h1", {}, t("settings")), ...(window.accountSection ? window.accountSection() : []), ...(window.shortcutsSection ? window.shortcutsSection() : []), ...(window.statsSection ? window.statsSection() : []), h("h2", {}, t("language")),
+  return [h("h1", {}, t("settings")), ...(window.accountSection ? window.accountSection() : []), ...(window.shortcutsSection ? window.shortcutsSection() : []), ...(window.statsSection ? window.statsSection() : []), ...(window.paymentsSection ? paymentsSection() : []), ...(window.pushSection ? pushSection() : []), h("h2", {}, t("language")),
     segmented([["en","English"],["hi","हिन्दी"]], lang, v => { lang = v; try { localStorage.setItem(LANG, v); } catch {} render(); }),
     h("h2", {}, t("backup")), h("p", {class:"sub"}, t("backupNote")),
     h("div", {class:"row"}, button(t("saveBackup"), saveBackup, "primary"), button(t("restore"), () => file.click())), file,
@@ -681,7 +702,12 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
 <script src="quick.js"></script>
 <script src="share.js"></script>
 <script src="complaint.js"></script>
+<script src="money.js"></script>
+<script src="paste.js"></script>
+<script src="push.js"></script>
 <script src="stats.js"></script>
 <script src="about.js"></script>
+<script src="ui.js"></script>
+<script src="icons.js"></script>
 </body>
 </html>

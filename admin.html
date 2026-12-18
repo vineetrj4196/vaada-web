@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Vaada Admin</title>
+<title>Vowtrail Admin</title>
 <link rel="icon" href="icon-192.png">
 <style>
 :root{--bg:#f3f5f4;--card:#fff;--ink:#10221d;--mute:#5d6f69;--line:#e1e8e5;--brand:#0b7a61;--on:#fff;--tint:#e3f4ee;--late:#c4341c}
@@ -177,7 +177,7 @@ th{color:var(--mute);font-weight:600}
   function draw(){
     const tabs = [["overview", "Overview"], ["users", "Users"], ["message", "Message"]];
     app.replaceChildren(...[
-      h("header", {}, h("h1", {textContent:"Vaada Admin"}), session ? h("div", {className:"row"},
+      h("header", {}, h("h1", {textContent:"Vowtrail Admin"}), session ? h("div", {className:"row"},
         button("Refresh", load), button("Sign out", signOut)) : null),
       note ? h("p", {className:"msg bad", role:"alert", textContent:note}) : null,
       !session ? signIn() : !data ? h("p", {className:"sub", textContent:note ? "" : "Loading…"}) : [
