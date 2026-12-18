@@ -1,7 +1,7 @@
 // Kannada, Tamil, Telugu and Marathi for the main screens. Anything not listed here shows in English.
 // Keys match STRINGS. Please have a native speaker check before a wide launch.
 window.MORE_LANGS = {
-  kn:{home:"ಮುಖಪುಟ",money:"ಹಣ",add:"ಸೇರಿಸಿ",people:"ಜನರು",settings:"ಸೆಟ್ಟಿಂಗ್",prefs:"ಸೆಟ್ಟಿಂಗ್",late:"ತಡ",today:"ಇಂದು",open:"ಬಾಕಿ",upcoming:"ಮುಂಬರುವ",done:"ಮುಗಿದವು",
+  kn:{home:"ಮುಖಪುಟ",money:"ಖರ್ಚು",add:"ಸೇರಿಸಿ",people:"ಜನರು",settings:"ಸೆಟ್ಟಿಂಗ್",prefs:"ಸೆಟ್ಟಿಂಗ್",late:"ತಡ",today:"ಇಂದು",open:"ಬಾಕಿ",upcoming:"ಮುಂಬರುವ",done:"ಮುಗಿದವು",
     they:"ಅವರು ಕೊಡಬೇಕು",me:"ನಾನು ಕೊಡಬೇಕು",search:"ಹುಡುಕಿ",empty:"ಇನ್ನೂ ಯಾವುದೇ ಭರವಸೆಗಳಿಲ್ಲ. ಮೊದಲನೆಯದನ್ನು ಸೇರಿಸಲು ಸೇರಿಸಿ ಒತ್ತಿ.",
     what:"ಏನು ಭರವಸೆ ನೀಡಲಾಗಿದೆ?",example:"ಭರವಸೆಯನ್ನು ಇಲ್ಲಿ ಬರೆಯಿರಿ",who:"ಯಾರು?",when:"ಯಾವಾಗ?",tomorrow:"ನಾಳೆ",in3:"3 ದಿನಗಳಲ್ಲಿ",week:"ಮುಂದಿನ ವಾರ",
     save:"ಉಳಿಸಿ",cancel:"ರದ್ದು",back:"ಹಿಂದೆ",backTo:"ಸೆಟ್ಟಿಂಗ್",edit:"ಬದಲಿಸಿ",del:"ಅಳಿಸಿ",markDone:"ಮುಗಿದಿದೆ ಎಂದು ಗುರುತಿಸಿ",reopen:"ಮತ್ತೆ ತೆರೆಯಿರಿ",saved:"ಉಳಿಸಲಾಗಿದೆ",
@@ -12,7 +12,7 @@ window.MORE_LANGS = {
     todayCard:"ಇಂದು",dueToday:"ಇಂದಿನವು",lateN:"ತಡ",owedYou:"ನಿಮಗೆ ಬರಬೇಕು",youOwe:"ನೀವು ಕೊಡಬೇಕು",theme:"ಥೀಮ್",sAppear:"ನೋಟ",sNotify:"ಅಧಿಸೂಚನೆಗಳು",sAccount:"ಖಾತೆ",
     sData:"ಬ್ಯಾಕಪ್ ಮತ್ತು ಡೇಟಾ",sSoon:"ಶೀಘ್ರದಲ್ಲೇ",sAbout:"Vowtrail ಬಗ್ಗೆ",sInvite:"ಸ್ನೇಹಿತರನ್ನು ಆಹ್ವಾನಿಸಿ",sFeedback:"ಅಭಿಪ್ರಾಯ ಕಳುಹಿಸಿ",swipeDone:"ಮುಗಿದಿದೆ",snoozeS:"ನಂತರ",
     snooze:"ನಂತರ ನೆನಪಿಸಿ",report:"ವರದಿ",bills:"ಬಿಲ್‌ಗಳು",paste:"ಅಂಟಿಸಿ"},
-  ta:{home:"முகப்பு",money:"பணம்",add:"சேர்",people:"நபர்கள்",settings:"அமைப்புகள்",prefs:"அமைப்புகள்",late:"தாமதம்",today:"இன்று",open:"நிலுவை",upcoming:"வரவிருப்பவை",done:"முடிந்தவை",
+  ta:{home:"முகப்பு",money:"செலவு",add:"சேர்",people:"நபர்கள்",settings:"அமைப்புகள்",prefs:"அமைப்புகள்",late:"தாமதம்",today:"இன்று",open:"நிலுவை",upcoming:"வரவிருப்பவை",done:"முடிந்தவை",
     they:"அவர்கள் தர வேண்டியது",me:"நான் தர வேண்டியது",search:"தேடு",empty:"இன்னும் வாக்குறுதிகள் இல்லை. முதல் ஒன்றைச் சேர்க்க சேர் அழுத்தவும்.",
     what:"என்ன வாக்குறுதி?",example:"வாக்குறுதியை இங்கே எழுதவும்",who:"யார்?",when:"எப்போது?",tomorrow:"நாளை",in3:"3 நாட்களில்",week:"அடுத்த வாரம்",
     save:"சேமி",cancel:"ரத்து",back:"பின்",backTo:"அமைப்புகள்",edit:"திருத்து",del:"நீக்கு",markDone:"முடிந்தது எனக் குறி",reopen:"மீண்டும் திற",saved:"சேமிக்கப்பட்டது",
@@ -23,7 +23,7 @@ window.MORE_LANGS = {
     todayCard:"இன்று",dueToday:"இன்று உள்ளவை",lateN:"தாமதம்",owedYou:"உங்களுக்கு வர வேண்டியது",youOwe:"நீங்கள் தர வேண்டியது",theme:"தீம்",sAppear:"தோற்றம்",sNotify:"அறிவிப்புகள்",sAccount:"கணக்கு",
     sData:"காப்புப் பிரதி & தரவு",sSoon:"விரைவில்",sAbout:"Vowtrail பற்றி",sInvite:"நண்பர்களை அழை",sFeedback:"கருத்து அனுப்பு",swipeDone:"முடிந்தது",snoozeS:"பின்னர்",
     snooze:"பின்னர் நினைவூட்டு",report:"அறிக்கை",bills:"பில்கள்",paste:"ஒட்டு"},
-  te:{home:"హోమ్",money:"డబ్బు",add:"జోడించు",people:"వ్యక్తులు",settings:"సెట్టింగ్‌లు",prefs:"సెట్టింగ్‌లు",late:"ఆలస్యం",today:"ఈరోజు",open:"బాకీ",upcoming:"రాబోయేవి",done:"పూర్తయినవి",
+  te:{home:"హోమ్",money:"ఖర్చు",add:"జోడించు",people:"వ్యక్తులు",settings:"సెట్టింగ్‌లు",prefs:"సెట్టింగ్‌లు",late:"ఆలస్యం",today:"ఈరోజు",open:"బాకీ",upcoming:"రాబోయేవి",done:"పూర్తయినవి",
     they:"వాళ్లు ఇవ్వాలి",me:"నేను ఇవ్వాలి",search:"వెతుకు",empty:"ఇంకా వాగ్దానాలు లేవు. మొదటిది జోడించడానికి జోడించు నొక్కండి.",
     what:"ఏమి వాగ్దానం చేశారు?",example:"వాగ్దానాన్ని ఇక్కడ రాయండి",who:"ఎవరు?",when:"ఎప్పుడు?",tomorrow:"రేపు",in3:"3 రోజుల్లో",week:"వచ్చే వారం",
     save:"సేవ్ చేయి",cancel:"రద్దు",back:"వెనుకకు",backTo:"సెట్టింగ్‌లు",edit:"మార్చు",del:"తొలగించు",markDone:"పూర్తయిందని గుర్తించు",reopen:"మళ్ళీ తెరువు",saved:"సేవ్ అయింది",
@@ -34,7 +34,7 @@ window.MORE_LANGS = {
     todayCard:"ఈరోజు",dueToday:"ఈరోజువి",lateN:"ఆలస్యం",owedYou:"మీకు రావాల్సింది",youOwe:"మీరు ఇవ్వాల్సింది",theme:"థీమ్",sAppear:"రూపం",sNotify:"నోటిఫికేషన్‌లు",sAccount:"ఖాతా",
     sData:"బ్యాకప్ & డేటా",sSoon:"త్వరలో",sAbout:"Vowtrail గురించి",sInvite:"స్నేహితులను ఆహ్వానించు",sFeedback:"అభిప్రాయం పంపండి",swipeDone:"పూర్తి",snoozeS:"తర్వాత",
     snooze:"తర్వాత గుర్తుచేయి",report:"నివేదిక",bills:"బిల్లులు",paste:"పేస్ట్"},
-  mr:{home:"होम",money:"पैसे",add:"जोडा",people:"लोक",settings:"सेटिंग्ज",prefs:"सेटिंग्ज",late:"उशीर",today:"आज",open:"बाकी",upcoming:"येणारे",done:"पूर्ण",
+  mr:{home:"होम",money:"खर्च",add:"जोडा",people:"लोक",settings:"सेटिंग्ज",prefs:"सेटिंग्ज",late:"उशीर",today:"आज",open:"बाकी",upcoming:"येणारे",done:"पूर्ण",
     they:"त्यांनी द्यायचे",me:"मी द्यायचे",search:"शोधा",empty:"अजून कोणतेही वचन नाही. पहिले जोडण्यासाठी जोडा दाबा.",
     what:"काय वचन दिले?",example:"वचन येथे लिहा",who:"कोण?",when:"कधी?",tomorrow:"उद्या",in3:"3 दिवसांत",week:"पुढच्या आठवड्यात",
     save:"जतन करा",cancel:"रद्द करा",back:"मागे",backTo:"सेटिंग्ज",edit:"बदला",del:"हटवा",markDone:"पूर्ण झाले",reopen:"पुन्हा उघडा",saved:"जतन झाले",

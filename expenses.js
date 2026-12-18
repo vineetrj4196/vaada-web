@@ -5,7 +5,7 @@ const PAYMENTS = ["upi","cash","card"];
 
 Object.assign(STRINGS, {
   expenses:["My expenses","मेरा खर्च"], spentMonth:["Spent this month","इस महीने का खर्च"], spentToday:["Today","आज"],
-  amount:["Amount","रकम"], category:["Category","किस पर"], paidBy:["Paid by","कैसे दिया"], noteOpt:["Note (optional)","नोट (ज़रूरी नहीं)"],
+  amount:["Amount","रकम"], category:["Category","किस पर"], paidBy:["How did you pay?","कैसे भुगतान किया?"], payHow:["Just a note for your records. Vowtrail never sends or takes money.","सिर्फ़ आपके हिसाब के लिए। Vowtrail पैसे न भेजता है न लेता है।"], spendIntro:["Your own daily spending. Money people owe you, or you owe them, is on Home under They owe me and I owe them.","आपका अपना रोज़ का खर्च। लोगों से लेना या उन्हें देना होम पर उनका वादा और मेरा वादा में है।"], noteOpt:["Note (optional)","नोट (ज़रूरी नहीं)"],
   addSpend:["Add expense","खर्च जोड़ें"], saveChange:["Save changes","बदलाव सहेजें"], needAmount:["Enter an amount.","रकम लिखें।"], added:["Added","जुड़ गया"],
   food:["Food","खाना"], travel:["Travel","यात्रा"], bills:["Bills","बिल"], shop:["Shopping","खरीदारी"], health:["Health","सेहत"], unused:["Home","होम"],
   house:["House","घर"], fun:["Fun","मनोरंजन"], other:["Other","अन्य"], upi:["UPI","UPI"], cash:["Cash","नकद"], card:["Card","कार्ड"],
@@ -170,13 +170,13 @@ window.expensesScreen = () => {
 
   const limit = h("input", {inputmode:"decimal", placeholder:t("budget"), "aria-label":t("budget"), value:budget() || ""});
 
-  return [h("h1", {}, t("expenses")),
+  return [h("h1", {}, t("expenses")), h("p", {class:"sub", style:"margin:-6px 0 12px"}, t("spendIntro")),
     window.openQuick && button("\u26a1 " + t("quick"), () => openQuick(), "primary quickbtn"),
     h("div", {class:"hero"}, h("small", {}, t("spentMonth")), h("strong", {class:"big"}, rupees(total(inMonth(plus(0).slice(0,7))))),
       h("small", {}, t("spentToday") + ": " + rupees(today)), meter(total(inMonth(plus(0).slice(0,7))))),
     h("div", {class:"card"}, amount,
       h("label", {}, t("category")), h("div", {class:"cats", role:"group", "aria-label":t("category")}, ...cats),
-      h("label", {}, t("paidBy")), h("div", {class:"pays", role:"group", "aria-label":t("paidBy")}, ...pays),
+      h("label", {}, t("paidBy")), h("div", {class:"pays", role:"group", "aria-label":t("paidBy")}, ...pays), h("p", {class:"sub", style:"margin:6px 2px 0"}, t("payHow")),
       h("div", {class:"row"}, note), h("div", {class:"row"}, date),
       h("div", {class:"row"}, draft.id && button(t("cancel"), () => { draft = blank(); render(); }),
         button(t(draft.id ? "saveChange" : "addSpend"), submitExpense, "primary")),

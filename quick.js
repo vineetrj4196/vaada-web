@@ -68,6 +68,7 @@
       shown,
       h("div", {class:"pad"}, ...["1","2","3","4","5","6","7","8","9",".","0","⌫"].map(k => button(k, () => press(k)))),
       h("div", {class:"pays", role:"group", "aria-label":t("paidBy")}, ...choose(PAYMENTS, pay, payTile, p => pay = p)),
+      h("p", {class:"sub"}, t("payHow")),
       h("p", {class:"sub"}, t("tapCat")),
       h("div", {class:"cats"}, ...CATEGORIES.map(([c]) => h("button", {type:"button", "data-cat":c, onclick:() => pick(c)}, catTile(c)))),
       repeat.length > 0 && h("p", {class:"sub"}, t("addAgain")),

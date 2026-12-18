@@ -30,7 +30,7 @@
     soonHead:["What's coming to Vowtrail","Vowtrail में क्या आ रहा है"], soonLead:["We are building these next. They will appear in the app on their own; nothing to install.","ये अगले बन रहे हैं। ये ऐप में अपने आप आएँगे; कुछ इंस्टॉल नहीं करना।"],
     abWhat:["Vowtrail helps you remember promises, the ones people made to you and the ones you made, and keep track of daily spending. It is free.",
       "Vowtrail वादे याद रखने में मदद करता है, जो लोगों ने आपसे किए और जो आपने किए, और रोज़ का खर्च भी। यह मुफ़्त है।"],
-    abPromises:["Promises","वादे"], abFollow:["Follow up","याद दिलाना"], abMoney:["Money","खर्च"], abKeep:["Your data","आपका डेटा"]
+    abPromises:["Promises","वादे"], abFollow:["Follow up","याद दिलाना"], abMoney:["Expenses","खर्च"], abKeep:["Your data","आपका डेटा"]
   });
 
   const LISTS = {
