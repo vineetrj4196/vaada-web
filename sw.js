@@ -1,9 +1,16 @@
-const CACHE = "vaada-v20";
+const CACHE = "vaada-v21";
 const FILES = ["./", "index.html", "share.js", "confirm.html", "complaint.js", "about.js", "money.js", "paste.js", "push.js", "ui.js", "ui.css", "icons.js", "icon.png", "icon.svg", "icon-192.png", "icon-512.png", "manifest.webmanifest", "config.js", "expenses.js", "quick.js", "stats.js", "account.js"];
-self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))));
+// A new version takes over at once instead of waiting for every Vowtrail screen to close.
+self.addEventListener("install", e => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: "reload"})))));
+});
+self.addEventListener("activate", e => e.waitUntil(
+  caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("vaada-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+// Always ask the server first (skipping the phone's 10-minute file memory); use the saved copy only when offline.
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(r => {
+  e.respondWith(fetch(new Request(e.request, {cache: "no-cache"})).then(r => {
     if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return r;
   }).catch(() => caches.match(e.request, {ignoreSearch: true})));

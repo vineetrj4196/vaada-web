@@ -696,7 +696,19 @@ function render(){
 // Keeps Late and Today right when the app is reopened on a later day.
 document.addEventListener("visibilitychange", () => { if (!document.hidden && view.name === "home") render(); });
 render();
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+// Updates: check for a new version on every open, and switch to it at once.
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  const hadOld = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(reg => {
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    // Reload once so every file is the new one, but never while someone is typing.
+    if (!hadOld || reloaded || document.activeElement?.matches("input, textarea")) return;
+    reloaded = true; location.reload();
+  });
+}
 </script>
 <script src="config.js"></script>
 <script src="expenses.js"></script>

@@ -1,6 +1,6 @@
 // The last tab: Settings. A menu of sections; each opens its own page with a back button.
 (() => {
-  const THEME = "vaada-theme", PREFS = "vaada-notify";
+  const THEME = "vaada-theme", PREFS = "vaada-notify", VERSION = "2.1 · 18 Dec 2026";
   Object.assign(STRINGS, {
     settings:["Settings","सेटिंग"], prefs:["Settings","सेटिंग"], backTo:["Settings","सेटिंग"],
     gGeneral:["General","सामान्य"], gMoney:["Account and money","खाता और पैसे"], gApp:["App","ऐप"], gMore:["More","और"],
@@ -14,7 +14,7 @@
     sInstall:["Install the app","ऐप इंस्टॉल करें"], sInstallSub:["iPhone and Android","iPhone और Android"],
     sSoon:["Coming soon","जल्द आ रहा है"], sSoonSub:["What we are building next","आगे क्या बन रहा है"],
     sAbout:["About Vowtrail","Vowtrail के बारे में"], sAboutSub:["Every feature explained","हर फ़ीचर समझें"],
-    newTag:["New","नया"], soonTag:["Soon","जल्द"],
+    newTag:["New","नया"], version:["Version","संस्करण"], soonTag:["Soon","जल्द"],
     theme:["Theme","थीम"], thSystem:["System","फ़ोन जैसा"], thLight:["Light","लाइट"], thDark:["Dark","डार्क"],
     thNote:["System follows your phone's light or dark setting.","फ़ोन जैसा: फ़ोन की लाइट या डार्क सेटिंग के हिसाब से।"],
     nPhone:["Phone reminders","फ़ोन रिमाइंडर"], nPhoneSub:["9 AM notification when promises are due today or late","वादे आज के हों या देर हो तो सुबह 9 बजे सूचना"],
@@ -198,7 +198,8 @@
       ...MENU.flatMap(([group, rows]) => [h("h2", {}, t(group)), h("div", {class:"menu"}, ...rows.map(([id, icon, color, title, subtitle, isNew]) =>
         h("button", {type:"button", class:"mrow", onclick:() => open(id)}, ico(icon, color),
           h("span", {class:"mt"}, h("b", {}, t(title), isNew ? h("span", {class:"pill new"}, t("newTag")) : null), h("span", {class:"sub"}, t(subtitle))),
-          ico("chevron"))))])];
+          ico("chevron"))))]),
+      h("p", {class:"sub", style:"text-align:center;margin-top:18px"}, "Vowtrail · " + t("version") + " " + VERSION)];
   };
   render();
 })();
