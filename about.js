@@ -123,7 +123,9 @@
         h("div", {class:"themes"}, card("system", "monitor", "thSystem"), card("light", "sun", "thLight"), card("dark", "moon", "thDark")),
         h("p", {class:"sub"}, t("thNote")),
         h("h2", {}, t("language")),
-        segmented([["en","English"],["hi","हिन्दी"]], lang, v => { lang = v; try { localStorage.setItem(LANG, v); } catch {} buzz(); render(); })];
+        h("div", {class:"chips langs"}, ...[["en","English"],["hi","हिन्दी"],["kn","ಕನ್ನಡ"],["ta","தமிழ்"],["te","తెలుగు"],["mr","मराठी"]].map(([v, name]) =>
+          button(name, () => { lang = v; try { localStorage.setItem(LANG, v); } catch {} buzz(); render(); }, "", {"aria-pressed":String(lang === v), lang:v}))),
+        !["en","hi"].includes(lang) && h("p", {class:"sub"}, "Main screens are translated; some details still show in English.")];
     },
     notify:() => {
       const p = window.pushControl, rows = [];
@@ -174,7 +176,8 @@
     ["gGeneral", [["appear","palette","#7c3aed","sAppear","sAppearSub"],["notify","bell","#e0365a","sNotify","sNotifySub"]]],
     ["gMoney", [["account","user","#2563eb","sAccount","sAccountSub"],["pay","wallet","#0e7490","sPay","sPaySub"],["data","database","#475569","sData","sDataSub"]]],
     ["gApp", [["shortcuts","zap","#c2410c","sShort","sShortSub"],["privacy","shield","#0b7a61","sPrivacy","sPrivacySub"],["install","download","#4338ca","sInstall","sInstallSub"]]],
-    ["gMore", [["soon","rocket","#be185d","sSoon","sSoonSub",true],["about","info","#5f6481","sAbout","sAboutSub"]]]
+    ["gMore", [["soon","rocket","#be185d","sSoon","sSoonSub",true],["howto","sparkles","#2563eb","sHow","sHowSub"],["invite","users","#0e7490","sInvite","sInviteSub"],
+      ["feedback","inbox","#c2410c","sFeedback","sFeedbackSub"],["about","info","#5f6481","sAbout","sAboutSub"]]]
   ];
   const TITLE = Object.fromEntries(MENU.flatMap(([, rows]) => rows.map(r => [r[0], r[3]])));
 
@@ -182,15 +185,19 @@
   window.shortcutsSection = null;
 
   // Opening a page adds a history step, so the phone's own back button returns to the menu.
-  const open = sub => { try { history.pushState({vtSub:sub}, ""); } catch {} go("settings", {sub}); };
+  const page = sub => pages[sub] || (window.extraPages || {})[sub];
+  const open = sub => {
+    if (sub === "howto") return window.openTour && openTour();
+    try { history.pushState({vtSub:sub}, ""); } catch {} go("settings", {sub});
+  };
   const back = () => { if (history.state && history.state.vtSub) history.back(); else go("settings"); };
   addEventListener("popstate", () => { if (view.name === "settings" && view.sub) go("settings"); });
   window.openPrefs = () => go("settings");
 
   window.settingsScreen = () => {
-    const sub = view.sub && pages[view.sub] ? view.sub : "";
+    const sub = view.sub && page(view.sub) ? view.sub : "";
     if (sub) return [h("div", {class:"subhead"}, h("button", {type:"button", class:"backbtn", onclick:back, "aria-label":t("back")}, ico("back"), t("backTo"))),
-      h("h1", {}, t(TITLE[sub])), ...pages[sub]()];
+      h("h1", {}, t(TITLE[sub])), ...page(sub)()];
     const session = (() => { try { return JSON.parse(localStorage.getItem("vaada-session")); } catch { return null; } })();
     return [h("h1", {}, t("settings")),
       h("div", {class:"profile"}, h("img", {src:"icon-192.png", alt:"", width:"48", height:"48"}),

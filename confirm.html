@@ -71,7 +71,8 @@ a.pay{display:flex;align-items:center;justify-content:center;min-height:52px;bor
   function show(share, problem) {
     if (!share) return say(T("This link is no longer active. Ask for a new one.", "यह लिंक अब चालू नहीं है। नया लिंक माँगें।"));
     const answered = share.answer === "yes" ? T("You confirmed this. Thank you!", "आपने हाँ कह दी। धन्यवाद!")
-      : share.answer === "date" ? T("You asked for a new date: ", "आपने नई तारीख़ माँगी: ") + nice(share.new_date) : "";
+      : share.answer === "date" ? T("You asked for a new date: ", "आपने नई तारीख़ माँगी: ") + nice(share.new_date)
+      : share.answer === "paid" ? T("You said you have paid. Thank you!", "आपने बताया कि भुगतान कर दिया। धन्यवाद!") : "";
     const date = h("input", {type:"date", min:iso(new Date()), value:share.new_date || ""});
     date.setAttribute("aria-label", T("New date", "नई तारीख़"));
     const buttons = [];
@@ -82,7 +83,9 @@ a.pay{display:flex;align-items:center;justify-content:center;min-height:52px;bor
     };
     const yes = h("button", {type:"button", className:"primary", onclick:() => send("yes", null)}, T("✓ Yes, I will do it", "✓ हाँ, कर दूँगा"));
     const other = h("button", {type:"button", onclick:() => date.value ? send("date", date.value) : date.focus()}, T("Send new date", "नई तारीख़ भेजें"));
-    buttons.push(yes, other);
+    // With an amount, they can also say they have already paid.
+    const paidBtn = h("button", {type:"button", onclick:() => send("paid", null)}, T("I have paid", "मैंने भुगतान कर दिया"));
+    buttons.push(yes, other, paidBtn);
     box.replaceChildren(...[
       h("div", {className:"card"},
         h("div", {className:"sub"}, share.from_name ? share.from_name + T(" asks you to confirm", " आपसे पक्का करने को कह रहे हैं") : T("Please confirm", "कृपया पक्का करें")),
@@ -92,7 +95,8 @@ a.pay{display:flex;align-items:center;justify-content:center;min-height:52px;bor
       payButton(share),
       answered && h("div", {className:"done"}, answered),
       problem && h("div", {className:"done"}, problem),
-      share.answer !== "yes" && yes,
+      share.answer !== "yes" && share.answer !== "paid" && yes,
+      Number(share.amount) > 0 && share.answer !== "paid" && paidBtn,
       h("p", {className:"sub"}, T("Need a different day?", "कोई और दिन चाहिए?")),
       date, other,
       h("p", {className:"sub"}, T("No app or sign-in needed. Your reply is shown to the person who sent this. ", "ऐप या साइन इन ज़रूरी नहीं। आपका जवाब भेजने वाले को दिखेगा। "),

@@ -13,7 +13,8 @@
     acceptDate:["Accept new date","नई तारीख़ मानें"], changed:["You changed this promise. Make a new link.","आपने वादा बदला है। नया लिंक बनाएँ।"],
     notReady:["Confirm links are not set up yet.","लिंक अभी चालू नहीं हैं।"],
     linkFail:["That did not work. Check your internet.","नहीं हो पाया। इंटरनेट जाँचें।"],
-    linkGone:["This link has expired.","यह लिंक पुराना हो गया है।"]
+    linkGone:["This link has expired.","यह लिंक पुराना हो गया है।"],
+    saysPaid:["Says they have paid","कहते हैं भुगतान कर दिया"], gotMoney:["Confirm I got it","मिल गया, पक्का करें"]
   });
 
   async function call(name, body) {
@@ -41,7 +42,7 @@
     if (answer === i.share.answer && newDate === i.share.newDate) return;
     Object.assign(i.share, {answer, newDate});
     if (answer) {
-      const line = nameOf(i) + ": " + (answer === "yes" ? t("saidYes") : t("wantsDate") + " (" + nice(newDate) + ")");
+      const line = nameOf(i) + ": " + (answer === "yes" ? t("saidYes") : answer === "paid" ? t("saysPaid") : t("wantsDate") + " (" + nice(newDate) + ")");
       i.log.push(stamp() + " · " + line);
       if (!window.notifyPref || notifyPref("replies")) toast(line);
     }
@@ -100,19 +101,25 @@
     const link = linkFor(i);
     const words = lang === "hi" ? `नमस्ते ${nameOf(i)}, कृपया पक्का करें: "${i.text}"${i.amount ? " (" + rupees(i.amount) + ")" : ""} (${nice(i.date)})। जवाब देने के लिए दबाएँ: ${link}`
       : `Hi ${nameOf(i)}, please confirm: "${i.text}"${i.amount ? " (" + rupees(i.amount) + ")" : ""} by ${nice(i.date)}. Tap to reply: ${link}`;
-    const state = i.share.answer === "yes" ? "✓ " + t("saidYes")
+    const state = i.share.answer === "paid" ? "💵 " + t("saysPaid") : i.share.answer === "yes" ? "✓ " + t("saidYes")
       : i.share.answer === "date" ? "📅 " + t("wantsDate") + ": " + nice(i.share.newDate) : "⏳ " + t("waiting");
     const ok = i.share.answer === "date" && button(t("acceptDate"), () => accept(i, ok), "primary");
     return [title,
       h("div", {class:"card", role:"status"}, h("b", {}, state)),
       ok && h("div", {class:"row"}, ok),
-      h("div", {class:"row"}, h("a", {class:"btn" + (i.share.answer ? "" : " primary"), target:"_blank", rel:"noopener", href:"https://wa.me/?text=" + encodeURIComponent(words)}, t("sendLink"))),
+      i.share.answer === "paid" && !i.done && h("div", {class:"row"}, button(t("gotMoney"), () => {
+        const left = window.leftToPay ? leftToPay(i) : i.amount;
+        if (left > 0) i.paid = (i.paid || []).concat({amount:left, on:plus(0)});
+        i.done = true; i.doneOn = plus(0); i.log.push(stamp() + " · " + t("gotMoney"));
+        if (save()) { celebrate(); toast(t("wellDone")); render(); }
+      }, "primary")),
+      h("div", {class:"row"}, h("a", {class:"btn" + (i.share.answer ? "" : " primary"), target:"_blank", rel:"noopener", href:(window.waTo ? waTo(i) : "https://wa.me/") + "?text=" + encodeURIComponent(words)}, t("sendLink"))),
       h("div", {class:"row"}, button(t("copyLink"), async () => {
         try { await navigator.clipboard.writeText(link); toast(t("copied")); } catch { toast(link); }
       }), button(t("checkReply"), async e => { const b = e.currentTarget; b.classList.add("busy"); try { await checkShares(i); } finally { b.classList.remove("busy"); } }))];
   };
 
-  window.shareBadge = i => !i.share || i.done ? "" : i.share.answer === "yes" ? " · ✓ " + t("saidYes")
+  window.shareBadge = i => !i.share || i.done ? "" : i.share.answer === "paid" ? " · " + t("saysPaid") : i.share.answer === "yes" ? " · ✓ " + t("saidYes")
     : i.share.answer === "date" ? " · 📅 " + t("wantsDate") : "";
 
   // A deleted promise takes its link with it.

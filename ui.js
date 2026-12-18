@@ -6,9 +6,10 @@
     swipeDone:["Done","पूरा"], swipeTip:["Tip: swipe a promise right to mark it done","टिप: वादा पूरा करने के लिए उसे दाईं ओर खिसकाएँ"],
     keptRing:["on time","समय पर"], undoDone:["Marked done","पूरा किया"],
     tourNext:["Next","आगे"], tourSkip:["Skip","छोड़ें"], tourGo:["Add my first promise","पहला वादा जोड़ें"],
-    t1h:["Never forget a promise","कोई वादा न भूलें"], t1p:["Save what people promised you, and what you promised them. Type, speak or paste a WhatsApp message.","लोगों ने जो वादा किया और आपने जो किया, सब सहेजें। लिखें, बोलें या WhatsApp मैसेज पेस्ट करें।"],
-    t2h:["Follow up without the awkwardness","बिना झिझक याद दिलाएँ"], t2p:["Send a friendly reminder or a confirm link. They reply with one tap, no app needed.","नरम याद दिलाने वाला संदेश या पक्का करने का लिंक भेजें। वे एक टैप में जवाब दें, ऐप की ज़रूरत नहीं।"],
-    t3h:["Money, sorted","पैसे का हिसाब"], t3p:["See who owes you, get paid by UPI, and track daily spending in two taps.","किसे देना है देखें, UPI से पैसे पाएँ, और दो टैप में रोज़ का खर्च लिखें।"]
+    t1h:["1. Save it in seconds","1. सेकंडों में सहेजें"], t1p:["Ravi says “I will return your ₹2,000 by Friday”. Tap Add, or paste his WhatsApp message, and it is saved.","रवि कहता है “शुक्रवार तक तुम्हारे ₹2,000 लौटा दूँगा”। जोड़ें दबाएँ, या उसका WhatsApp मैसेज पेस्ट करें, बस।"],
+    t2h:["2. Vowtrail remembers","2. Vowtrail याद रखता है"], t2p:["On Friday it shows in Today, and your phone can remind you at 9 AM. You never have to remember.","शुक्रवार को यह आज में दिखेगा, और फ़ोन सुबह 9 बजे याद दिला सकता है। आपको याद नहीं रखना।"],
+    t3h:["3. Follow up in one tap","3. एक टैप में याद दिलाएँ"], t3p:["Send a polite WhatsApp reminder or a link. Ravi taps “Yes” or “I have paid”, and your app updates.","नरम WhatsApp संदेश या लिंक भेजें। रवि “हाँ” या “भुगतान कर दिया” दबाए, और आपका ऐप अपडेट हो जाए।"],
+    tourSample:["Show me an example","उदाहरण दिखाएँ"], snoozeS:["Snooze","बाद में"], thanksS:["Say thanks","धन्यवाद कहें"]
   });
 
   // One fixed colour per person, so the same name always looks the same.
@@ -54,19 +55,20 @@
   function swipeable(el){
     const i = items.find(x => x.id === Number(el.dataset.id));
     if (!i || i.done || el.parentElement.classList.contains("swipe")) return;
-    const wrap = h("div", {class:"swipe"}, h("div", {class:"hint", "aria-hidden":"true"}, h("i", {style:"font-style:normal"}, "✓"), t("swipeDone")));
+    const wrap = h("div", {class:"swipe"}, h("div", {class:"hint", "aria-hidden":"true"}, h("i", {style:"font-style:normal"}, "✓"), t("swipeDone")),
+      h("div", {class:"hint left", "aria-hidden":"true"}, t("snoozeS"), h("i", {style:"font-style:normal"}, "⏰")));
     el.replaceWith(wrap); wrap.append(el);
-    let x0 = null, y0 = 0, dx = 0, moved = false;
-    el.addEventListener("pointerdown", e => { if (e.button) return; x0 = e.clientX; y0 = e.clientY; dx = 0; moved = false; });
+    let x0 = null, y0 = 0, dx = 0, moved = false, dir = 0;
+    el.addEventListener("pointerdown", e => { if (e.button) return; x0 = e.clientX; y0 = e.clientY; dx = 0; moved = false; dir = 0; });
     el.addEventListener("pointermove", e => {
       if (x0 === null) return;
       const mx = e.clientX - x0, my = e.clientY - y0;
-      if (!moved && (Math.abs(my) > 10 && Math.abs(my) > Math.abs(mx) || mx < -10)) { x0 = null; return; } // scrolling
-      if (!moved && mx > 10) { moved = true; el.setPointerCapture(e.pointerId); wrap.classList.add("dragging"); el.style.transition = "none"; }
+      if (!moved && Math.abs(my) > 10 && Math.abs(my) > Math.abs(mx)) { x0 = null; return; } // scrolling
+      if (!moved && Math.abs(mx) > 10) { moved = true; dir = mx > 0 ? 1 : -1; el.setPointerCapture(e.pointerId); wrap.classList.add("dragging", dir > 0 ? "right" : "leftgo"); el.style.transition = "none"; }
       if (!moved) return;
-      dx = Math.max(0, mx);
+      dx = dir > 0 ? Math.max(0, mx) : Math.min(0, mx);
       el.style.transform = `translateX(${dx}px)`;
-      const ready = dx > Math.min(120, wrap.offsetWidth * 0.35);
+      const ready = Math.abs(dx) > Math.min(120, wrap.offsetWidth * 0.35);
       if (ready !== wrap.classList.contains("ready")) { wrap.classList.toggle("ready", ready); if (ready) buzz(); }
     });
     const end = () => {
@@ -74,10 +76,13 @@
       x0 = null;
       if (!moved) return;
       el.style.transition = "transform .25s ease-out";
-      if (wrap.classList.contains("ready")) {
+      if (wrap.classList.contains("ready") && dir > 0) {
         el.style.transform = "translateX(110%)";
         setTimeout(() => finish(i, wrap), 220);
-      } else { el.style.transform = ""; wrap.classList.remove("dragging"); }
+      } else {
+        el.style.transform = ""; wrap.classList.remove("dragging", "ready", "right", "leftgo");
+        if (dir < 0 && Math.abs(dx) > Math.min(120, wrap.offsetWidth * 0.35) && window.openSnooze) setTimeout(() => openSnooze(i), 150);
+      }
       // Stops the tap that ends a swipe from opening the promise.
       el.addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); }, {capture:true, once:true});
     };
@@ -95,7 +100,9 @@
     setTimeout(() => {
       render();
       document.getElementById("undo")?.remove();
-      const bar = h("div", {id:"undo", role:"status"}, h("span", {}, "🎉 " + t("undoDone")), button(t("undo"), () => {
+      const thanks = i.side === "they" && !i.sample && window.waTo && h("a", {class:"btn", target:"_blank", rel:"noopener",
+        href:waTo(i) + "?text=" + encodeURIComponent(`${t("thanksMsg")}, ${nameOf(i)} 🙏 ("${i.text}")`)}, t("thanksS"));
+      const bar = h("div", {id:"undo", role:"status"}, h("span", {}, "🎉 " + t("undoDone")), thanks || null, button(t("undo"), () => {
         i.done = before.done; i.doneOn = before.doneOn; i.log.length = before.log;
         save(); bar.remove(); render();
       }));
@@ -107,8 +114,8 @@
   // Welcome tour, shown once to someone with nothing saved yet.
   function tour(){
     let step = 0;
-    const steps = [["🤝","t1h","t1p"],["🔗","t2h","t2p"],["💸","t3h","t3p"]];
-    const close = go2 => { try { localStorage.setItem(TOUR, "1"); } catch {} box.remove(); if (go2) go("form"); };
+    const steps = [["🤝","t1h","t1p"],["⏰","t2h","t2p"],["🔗","t3h","t3p"]];
+    const close = go2 => { try { localStorage.setItem(TOUR, "1"); } catch {} box.remove(); if (go2 === "sample") { if (window.addSample) addSample(); go("home"); } else if (go2) go("form"); };
     const body = h("div");
     const panel = h("div", {class:"panel", role:"dialog", "aria-modal":"true", "aria-label":"Vowtrail"}, body);
     const box = h("div", {class:"tour"}, panel);
@@ -116,7 +123,7 @@
       const [emoji, head, text] = steps[step], last = step === steps.length - 1;
       body.replaceChildren(h("div", {class:"step"}, h("span", {class:"big", "aria-hidden":"true"}, emoji), h("h2", {}, t(head)), h("p", {}, t(text))),
         h("div", {class:"dots", "aria-hidden":"true"}, ...steps.map((_, n) => h("span", {class:n === step ? "on" : ""}))),
-        h("div", {class:"row"}, button(t("tourSkip"), () => close(false)),
+        h("div", {class:"row"}, last && !items.length ? button(t("tourSample"), () => close("sample")) : button(t("tourSkip"), () => close(false)),
           button(last ? t("tourGo") : t("tourNext"), () => { if (last) close(true); else { step++; buzz(); draw(); } }, "primary")));
       body.querySelector(".primary").focus();
     };
@@ -133,6 +140,7 @@
     draw();
   }
 
+  window.openTour = tour;
   let lastPlace = "";
   const render0 = window.render;
   window.render = function (...args) {

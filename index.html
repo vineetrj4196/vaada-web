@@ -199,13 +199,14 @@ const STRINGS = {
   heroLate:["Late promises:","वादे देर से हैं:"], followUp:["Time to follow up.","अब पूछने का समय है।"], heroToday:["due today. Stay on top of it.","आज के वादे। ध्यान रखें।"],
   heroClear:["All clear. Nothing is overdue.","सब ठीक है। कुछ भी बाकी नहीं।"], heroStart:["Never forget a promise again.","अब कोई वादा नहीं भूलेगा।"],
   addNew:["Add a promise","वादा जोड़ें"], wellDone:["Promise kept!","वादा पूरा हुआ!"],
-  amountOpt:["Amount (optional)","रकम (ज़रूरी नहीं)"], owedToMe:["Owed to you","आपको मिलना है"], iOwe:["You owe","आपको देना है"],
+  amountOpt:["Amount (optional)","रकम (ज़रूरी नहीं)"], phoneOpt:["WhatsApp number (optional)","WhatsApp नंबर (ज़रूरी नहीं)"], owedToMe:["Owed to you","आपको मिलना है"], iOwe:["You owe","आपको देना है"],
   movedLine:["Date moved","तारीख़ बदली"], movedOnce:["Date moved once","तारीख़ 1 बार बदली"], movedMany:["Date moved # times","तारीख़ # बार बदली"],
   tagline:["Promise. Track. Keep.","वादा। याद। पूरा।"],
   eraseAll:["Delete all my data","मेरा सारा डेटा हटाएँ"], erased:["All data deleted","सारा डेटा हट गया"], someone:["Someone","कोई"]
 };
-const t = k => STRINGS[k][lang === "hi" ? 1 : 0];
-const locale = () => lang === "hi" ? "hi-IN" : "en-IN";
+// Hindi lives in STRINGS; Kannada, Tamil, Telugu and Marathi come from langs.js, with English for the rest.
+const t = k => (window.MORE_LANGS && MORE_LANGS[lang] && MORE_LANGS[lang][k]) || STRINGS[k][lang === "hi" ? 1 : 0];
+const locale = () => ({hi:"hi-IN", kn:"kn-IN", ta:"ta-IN", te:"te-IN", mr:"mr-IN"})[lang] || "en-IN";
 // Money as text. expenses.js loads later, so this also works during the first draw.
 const inr = n => typeof rupees === "function" ? rupees(n) : "₹" + n;
 
@@ -236,12 +237,15 @@ function clean(list){
       id: Number(i.id) || Date.now() + Math.floor(Math.random()*1e6), side: i.side === "me" ? "me" : "they",
       who: String(i.who || "Someone"), text: i.text, date: i.date, done: !!i.done, doneOn: String(i.doneOn || ""),
       firm: Math.min(2, Math.max(0, Number(i.firm) || 0)), updated: Number(i.updated) || 0,
-      moved: Math.max(0, Math.floor(Number(i.moved) || 0)), amount: Math.min(1e9, Math.max(0, Math.round((Number(i.amount) || 0) * 100) / 100)), ticket: String(i.ticket || "").slice(0, 40),
+      moved: Math.max(0, Math.floor(Number(i.moved) || 0)), amount: Math.min(1e9, Math.max(0, Math.round((Number(i.amount) || 0) * 100) / 100)),
+      paid: (Array.isArray(i.paid) ? i.paid : []).map(p => ({amount:Math.round((Number(p && p.amount) || 0) * 100) / 100, on:String(p && p.on || "")}))
+        .filter(p => p.amount > 0 && p.amount <= 1e9 && /^\d{4}-\d\d-\d\d$/.test(p.on)).slice(0, 100),
+      phone: String(i.phone || "").replace(/[^\d+]/g, "").slice(0, 16), sample: !!i.sample, ticket: String(i.ticket || "").slice(0, 40),
       log: (Array.isArray(i.log) ? i.log : []).map(e => typeof e === "string" ? e :
         {at: String(e.at || ""), photo: String(e.photo || "")}).filter(e => typeof e === "string" || e.photo.startsWith("data:image/")),
       ...(i.share && /^[0-9a-f-]{36}$/.test(i.share.id) && /^[0-9a-f-]{36}$/.test(i.share.secret) && {share:{
         id:i.share.id, secret:i.share.secret, sent:String(i.share.sent || ""),
-        answer:["yes","date"].includes(i.share.answer) ? i.share.answer : "",
+        answer:["yes","date","paid"].includes(i.share.answer) ? i.share.answer : "",
         newDate:/^\d{4}-\d\d-\d\d$/.test(i.share.newDate) ? i.share.newDate : ""}})
     };
   });
@@ -489,6 +493,7 @@ function formScreen(){
   const text = h("textarea", {id:"text", rows:"2", placeholder:t("example"), value: old ? old.text : pre.text || "",
     oninput:() => { const found = parseDate(text.value); if (!picked && found) { date.value = found; mark(); } }});
   const who = h("input", {id:"who", list:"names", autocomplete:"off", value: old ? nameOf(old) : pre.who || ""});
+  const phone = h("input", {id:"phone", type:"tel", inputmode:"tel", autocomplete:"tel", maxlength:"16", placeholder:t("phoneOpt"), "aria-label":t("phoneOpt"), value: old ? old.phone || "" : pre.phone || ""});
   const money = h("input", {id:"money", inputmode:"decimal", autocomplete:"off", placeholder:"₹ 0", value: old ? old.amount || "" : pre.amount || ""});
   const names = h("datalist", {id:"names"}, ...[...new Set(items.map(i => i.who))].map(n => h("option", {value:n})));
   const sides = h("div");
@@ -503,7 +508,7 @@ function formScreen(){
     const item = old || {id:Date.now(), done:false, doneOn:"", firm:0, log:[], moved:0, ticket:"", amount:0};
     const before = old && {...old, log:[...old.log]};
     Object.assign(item, {side:chosenSide, who:who.value.trim() || "Someone", text:text.value.trim(), date:date.value || plus(1),
-      amount:Math.min(1e9, Math.max(0, Math.round((Number(money.value.replace(/[,\s₹]/g, "")) || 0) * 100) / 100))});
+      phone:phone.value.replace(/[^\d+]/g, "").slice(0, 16), amount:Math.min(1e9, Math.max(0, Math.round((Number(money.value.replace(/[,\s₹]/g, "")) || 0) * 100) / 100))});
     item.log.push(stamp() + " · " + t("saved") + " (" + nice(item.date) + ")");
     if (old) noteMove(item, before.date); else items.push(item);
     if (!save()) { if (old) Object.assign(old, before); else items.pop(); return; }
@@ -515,6 +520,7 @@ function formScreen(){
   return [h("h1", {}, t(old ? "edit" : "add")), !old && window.pasteButton && pasteButton(), sides,
     h("label", {for:"text"}, t("what")), text, h("div", {class:"row"}, speak, hear), bar, h("p", {class:"sub"}, t("mic")),
     h("label", {for:"who"}, t("who")), who, names,
+    h("div", {class:"row"}, phone, window.contactButton ? contactButton(who, phone) : null),
     h("label", {for:"date"}, t("when")), date, h("div", {class:"chips"}, ...quick),
     h("label", {for:"money"}, t("amountOpt")), money,
     h("div", {class:"row", style:"margin-top:20px"},
@@ -577,7 +583,7 @@ function detailScreen(){
   calendarUrl = URL.createObjectURL(new Blob([calendarFile(i)], {type:"text/calendar"}));
   const wa = h("a", {class:"btn primary", target:"_blank", rel:"noopener"}, t("whatsapp"));
   const msg = h("textarea", {rows:"4", "aria-label":t("message"), value:messageWithPay(i)});
-  const setLink = () => wa.href = "https://wa.me/?text=" + encodeURIComponent(msg.value);
+  const setLink = () => wa.href = (window.waTo ? waTo(i) : "https://wa.me/") + "?text=" + encodeURIComponent(msg.value);
   msg.oninput = setLink; setLink();
   const bar = voiceBar();
   const hear = button("🔊 " + t("listen"), () => readAloud(msg.value, hear, bar));
@@ -710,6 +716,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   });
 }
 </script>
+<script src="langs.js"></script>
 <script src="config.js"></script>
 <script src="expenses.js"></script>
 <script src="account.js"></script>
@@ -721,6 +728,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 <script src="push.js"></script>
 <script src="stats.js"></script>
 <script src="about.js"></script>
+<script src="features.js"></script>
 <script src="ui.js"></script>
 <script src="icons.js"></script>
 </body>
