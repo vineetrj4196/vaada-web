@@ -259,3 +259,10 @@ button.profile .sico{background:none;--c:#fff}
 .otp.filled{border-color:var(--brand);background:var(--tint);animation:pop .2s}
 .otp:focus{transform:translateY(-2px)}
 .linkbtn{min-height:36px;padding:4px 6px;border:0;background:none;color:var(--brand);font-size:13.5px;align-self:center;text-decoration:underline}
+/* What's new */
+.wnhead{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:18px 14px;margin:-2px 0 12px;border-radius:22px;color:#fff;background:linear-gradient(120deg,#be185d,#7c3aed 55%,#2563eb)}
+.wnhead svg.i{width:30px;height:30px}.wnhead b{font-size:20px}.wnhead span{opacity:.92;font-size:14px}
+.wnlist{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.wnrow{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);opacity:0;animation:rise .4s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i) * 60ms)}
+.wnrow b{display:block;font-size:15px}
+@media (prefers-reduced-motion:reduce){.wnrow{opacity:1}}

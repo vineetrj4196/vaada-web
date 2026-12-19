@@ -1,6 +1,6 @@
 // The last tab: Settings. A menu of sections; each opens its own page with a back button.
 (() => {
-  const THEME = "vaada-theme", PREFS = "vaada-notify", VERSION = "2.1 · 18 Dec 2026";
+  const THEME = "vaada-theme", PREFS = "vaada-notify", VERSION = "2.3 · 19 Dec 2026";
   Object.assign(STRINGS, {
     settings:["Settings","सेटिंग"], prefs:["Settings","सेटिंग"], backTo:["Settings","सेटिंग"],
     gGeneral:["General","सामान्य"], gMoney:["Account and money","खाता और पैसे"], gApp:["App","ऐप"], gMore:["More","और"],
@@ -176,7 +176,7 @@
     ["gGeneral", [["appear","palette","#7c3aed","sAppear","sAppearSub"],["notify","bell","#e0365a","sNotify","sNotifySub"]]],
     ["gMoney", [["account","user","#2563eb","sAccount","sAccountSub"],["pay","wallet","#0e7490","sPay","sPaySub"],["data","database","#475569","sData","sDataSub"]]],
     ["gApp", [["shortcuts","zap","#c2410c","sShort","sShortSub"],["privacy","shield","#0b7a61","sPrivacy","sPrivacySub"],["install","download","#4338ca","sInstall","sInstallSub"]]],
-    ["gMore", [["soon","rocket","#be185d","sSoon","sSoonSub",true],["howto","sparkles","#2563eb","sHow","sHowSub"],["invite","users","#0e7490","sInvite","sInviteSub"],
+    ["gMore", [["whatsnew","sparkles","#7c3aed","sNew","sNewSub",true],["soon","rocket","#be185d","sSoon","sSoonSub"],["howto","sparkles","#2563eb","sHow","sHowSub"],["invite","users","#0e7490","sInvite","sInviteSub"],
       ["feedback","inbox","#c2410c","sFeedback","sFeedbackSub"],["about","info","#5f6481","sAbout","sAboutSub"]]]
   ];
   const TITLE = Object.fromEntries(MENU.flatMap(([, rows]) => rows.map(r => [r[0], r[3]])));
@@ -188,6 +188,7 @@
   const page = sub => pages[sub] || (window.extraPages || {})[sub];
   const open = sub => {
     if (sub === "howto") return window.openTour && openTour();
+    if (sub === "whatsnew") return window.openWhatsNew && openWhatsNew();
     try { history.pushState({vtSub:sub}, ""); } catch {} go("settings", {sub});
   };
   const back = () => { if (history.state && history.state.vtSub) history.back(); else go("settings"); };
