@@ -1,4 +1,4 @@
-const CACHE = "vaada-v26";
+const CACHE = "vaada-v27";
 const FILES = ["./", "index.html", "share.js", "confirm.html", "complaint.js", "about.js", "money.js", "paste.js", "push.js", "ui.js", "ui.css", "icons.js", "features.js", "langs.js", "login.js", "whatsnew.js", "icon.png", "icon.svg", "icon-192.png", "icon-512.png", "manifest.webmanifest", "config.js", "expenses.js", "quick.js", "stats.js", "account.js"];
 // A new version takes over at once instead of waiting for every Vowtrail screen to close.
 self.addEventListener("install", e => {
