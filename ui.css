@@ -266,3 +266,7 @@ button.profile .sico{background:none;--c:#fff}
 .wnrow{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);opacity:0;animation:rise .4s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i) * 60ms)}
 .wnrow b{display:block;font-size:15px}
 @media (prefers-reduced-motion:reduce){.wnrow{opacity:1}}
+/* Pop-ups scroll on their own; the page behind does not move */
+html.locked{overflow:hidden}
+.sheet,.tour{overscroll-behavior:contain;touch-action:none}
+.sheet .panel,.tour .panel{overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}

@@ -140,6 +140,23 @@
     draw();
   }
 
+  // While any pop-up (What's new, Quick expense, Paste, Snooze, the tour...) is open, the page behind it stays still.
+  // position:fixed is what stops iPhone Safari from scrolling the page underneath.
+  let lockedAt = null;
+  function lockCheck(){
+    const open = !!document.querySelector(".sheet, .tour");
+    if (open && lockedAt === null) {
+      lockedAt = window.scrollY;
+      Object.assign(document.body.style, {position:"fixed", top:-lockedAt + "px", left:"0", right:"0", overflow:"hidden"});
+      document.documentElement.classList.add("locked");
+    } else if (!open && lockedAt !== null) {
+      const y = lockedAt; lockedAt = null;
+      Object.assign(document.body.style, {position:"", top:"", left:"", right:"", overflow:""});
+      document.documentElement.classList.remove("locked");
+      window.scrollTo(0, y);
+    }
+  }
+  new MutationObserver(lockCheck).observe(document.body, {childList:true});
   window.openTour = tour;
   let lastPlace = "";
   const render0 = window.render;
