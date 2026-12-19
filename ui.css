@@ -254,8 +254,8 @@ button.profile .sico{background:none;--c:#fff}
 .pavatar{flex:none;width:64px;height:64px;border-radius:22px;display:grid;place-items:center;font-size:24px;font-weight:800;background:#ffffff2e;border:2px solid #ffffff55}
 .pcard b{display:block;font-size:19px;overflow-wrap:anywhere}.pcard div>span{display:block;opacity:.9;font-size:14px;overflow-wrap:anywhere}.pcard small{opacity:.8}
 /* Six code boxes */
-.otps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:6px 0 4px}
-.otp{height:58px;padding:0;text-align:center;font-size:26px;font-weight:800;border-radius:16px;caret-color:var(--brand);transition:border-color .15s,transform .15s,box-shadow .15s}
+.otps{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:clamp(4px,1.6vw,8px);margin:6px 0 4px}
+.otp{height:56px;padding:0;text-align:center;font-size:clamp(20px,5.6vw,26px);border-radius:14px;font-weight:800;border-radius:16px;caret-color:var(--brand);transition:border-color .15s,transform .15s,box-shadow .15s}
 .otp.filled{border-color:var(--brand);background:var(--tint);animation:pop .2s}
 .otp:focus{transform:translateY(-2px)}
 .linkbtn{min-height:36px;padding:4px 6px;border:0;background:none;color:var(--brand);font-size:13.5px;align-self:center;text-decoration:underline}

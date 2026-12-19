@@ -19,7 +19,7 @@
   window.profileName = () => (window.accountInfo && accountInfo() || {}).name || "";
 
   // Six boxes for the email code: type, paste or let the phone fill it; it signs in by itself once complete.
-  const LEN = 6;
+  const LEN = Math.min(10, Math.max(6, Number((window.VAADA_CONFIG || {}).otpLength) || 6));
   function codeBoxes(form){
     const real = form.querySelector("input[autocomplete=one-time-code]"), go2 = [...form.querySelectorAll("button")].find(b => b.textContent === t("verify"));
     if (!real || !go2) return;
@@ -31,7 +31,10 @@
       boxes.forEach(b => b.classList.toggle("filled", !!b.value));
       if (real.value.length === LEN && !go2.classList.contains("busy")) go2.click();
     };
-    const spread = (from, digits) => { digits.slice(0, LEN - from).split("").forEach((d, k) => boxes[from + k].value = d); boxes[Math.min(LEN - 1, from + digits.length)].focus(); sync(); };
+    // A longer code (Supabase can send 6 to 10 digits) is used whole, straight away.
+    const whole = digits => { real.value = digits; if (!go2.classList.contains("busy")) go2.click(); };
+    const spread = (from, digits) => {
+      if (digits.length > LEN && digits.length <= 10) return whole(digits); digits.slice(0, LEN - from).split("").forEach((d, k) => boxes[from + k].value = d); boxes[Math.min(LEN - 1, from + digits.length)].focus(); sync(); };
     boxes.forEach((b, n) => {
       b.addEventListener("input", () => {
         const digits = b.value.replace(/\D/g, "");
@@ -49,7 +52,7 @@
       b.addEventListener("focus", () => b.select());
     });
     // Safety: if the email has a longer code, switch back to one plain field.
-    const otps = h("div", {class:"otps", role:"group", "aria-label":t("code")}, ...boxes);
+    const otps = h("div", {class:"otps", role:"group", "aria-label":t("code"), style:"--n:" + LEN}, ...boxes);
     const longer = h("button", {type:"button", class:"linkbtn", onclick:() => { otps.remove(); longer.remove(); real.hidden = false; real.value = ""; real.focus(); }}, t("longCode"));
     real.after(otps, longer);
     setTimeout(() => boxes[0].focus(), 50);
