@@ -389,7 +389,7 @@ function homeScreen(){
   const list = h("div");
   homeList(list);
   return [h("div", {class:"brand"}, h("img", {src:"icon-192.png", alt:"", width:"40", height:"40"}), h("span", {}, h("b", {}, "Vowtrail"), h("small", {class:"tagline"}, t("tagline")))),
-    h("div", {class:"hero"}, h("small", {}, t(hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening") + " 👋"),
+    h("div", {class:"hero"}, h("small", {}, t(hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening") + (window.profileName && profileName() ? ", " + profileName() : "") + " 👋"),
       h("strong", {}, headline), button("＋ " + t("addNew"), () => go("form"))),
     window.openQuick && button("\u26a1 " + t("quick"), () => openQuick(), "primary quickbtn"),
     h("div", {class:"tiles"}, ...tiles),
@@ -731,5 +731,6 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 <script src="features.js"></script>
 <script src="ui.js"></script>
 <script src="icons.js"></script>
+<script src="login.js"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
     gGeneral:["General","सामान्य"], gMoney:["Account and money","खाता और पैसे"], gApp:["App","ऐप"], gMore:["More","और"],
     sAppear:["Appearance","दिखावट"], sAppearSub:["Theme and language","थीम और भाषा"],
     sNotify:["Notifications","सूचनाएँ"], sNotifySub:["Reminders and alerts","रिमाइंडर और अलर्ट"],
-    sAccount:["Account","खाता"], sAccountSub:["Sign in and online backup","साइन इन और ऑनलाइन बैकअप"],
+    sAccount:["Profile","प्रोफ़ाइल"], sAccountSub:["Name, number, backup and log out","नाम, नंबर, बैकअप और लॉग आउट"],
     sPay:["Receive money","पैसे लें"], sPaySub:["Your UPI ID","आपकी UPI ID"],
     sData:["Backup and data","बैकअप और डेटा"], sDataSub:["Save, restore or delete","सहेजें, वापस लाएँ या हटाएँ"],
     sShort:["Shortcuts","शॉर्टकट"], sShortSub:["Faster ways to add","जल्दी जोड़ने के तरीके"],
@@ -143,7 +143,7 @@
         .map(([a, b]) => switchRow({title:t(a), sub:t(b), on:false, disabled:true, tag:t("soonTag"), toggle:() => {}}));
       return [h("div", {class:"card slist"}, ...rows), h("h2", {}, t("sSoon")), h("div", {class:"card slist"}, ...soon)];
     },
-    account:() => window.accountSection ? accountSection().slice(1) : [],
+    account:() => window.profilePage ? profilePage() : window.accountSection ? accountSection().slice(1) : [],
     pay:() => window.paymentsSection ? paymentsSection().slice(1) : [],
     privacy:() => window.statsSection ? statsSection().slice(1) : [],
     shortcuts:() => shortcuts ? shortcuts().slice(1) : [],
@@ -200,8 +200,8 @@
       h("h1", {}, t(TITLE[sub])), ...page(sub)()];
     const session = (() => { try { return JSON.parse(localStorage.getItem("vaada-session")); } catch { return null; } })();
     return [h("h1", {}, t("settings")),
-      h("div", {class:"profile"}, h("img", {src:"icon-192.png", alt:"", width:"48", height:"48"}),
-        h("div", {}, h("b", {}, session && session.email ? session.email : "Vowtrail"), h("span", {}, session && session.email ? t("sAccountSub") : t("tagline")))),
+      h("button", {type:"button", class:"profile", onclick:() => open("account")}, h("img", {src:"icon-192.png", alt:"", width:"48", height:"48"}),
+        h("div", {}, h("b", {}, session && (session.name || session.email) || "Vowtrail"), h("span", {}, session && session.email ? session.email : t("tagline"))), ico("chevron")),
       ...MENU.flatMap(([group, rows]) => [h("h2", {}, t(group)), h("div", {class:"menu"}, ...rows.map(([id, icon, color, title, subtitle, isNew]) =>
         h("button", {type:"button", class:"mrow", onclick:() => open(id)}, ico(icon, color),
           h("span", {class:"mt"}, h("b", {}, t(title), isNew ? h("span", {class:"pill new"}, t("newTag")) : null), h("span", {class:"sub"}, t(subtitle))),

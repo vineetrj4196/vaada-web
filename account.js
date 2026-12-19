@@ -10,8 +10,8 @@
     signedIn:["Signed in","साइन इन है"], syncNow:["Back up now","अभी बैकअप करें"], synced:["Backed up","बैकअप हो गया"],
     logout:["Log out","लॉग आउट"], logoutNote:["Logging out removes the promises from this phone. They stay in your account.","लॉग आउट करने पर वादे इस फ़ोन से हट जाते हैं। वे आपके खाते में रहते हैं।"],
     delAccount:["Delete account","खाता हटाएँ"], accountGone:["Account deleted. Promises remain on this phone.","खाता हट गया। वादे इस फ़ोन में हैं।"],
-    privacy:["If you sign in, your promises, names, notes, photos and expenses are also stored online (Supabase) under your email, so you can get them back. Signing in is optional.",
-      "साइन इन करने पर आपके वादे, नाम, नोट, फ़ोटो और खर्च आपके ईमेल के नाम से ऑनलाइन (Supabase) भी रखे जाते हैं, ताकि आप उन्हें वापस पा सकें। साइन इन ज़रूरी नहीं है।"],
+    privacy:["If you sign in, your promises, names, notes, photos and expenses are also stored online (Supabase) under your email, so you can get them back.",
+      "साइन इन करने पर आपके वादे, नाम, नोट, फ़ोटो और खर्च आपके ईमेल के नाम से ऑनलाइन (Supabase) भी रखे जाते हैं, ताकि आप उन्हें वापस पा सकें।"],
     notReady:["Login is not set up yet.","लॉगिन अभी चालू नहीं है।"],
     badCode:["That code is wrong or too old.","कोड गलत या पुराना है।"], badEmail:["Enter a valid email.","सही ईमेल लिखें।"],
     wait:["Too many tries. Wait a minute.","बहुत बार कोशिश हुई। एक मिनट रुकें।"],
@@ -29,8 +29,10 @@
   let session = stored(), email = "", codeSent = false, busy = false, lastSync = "";
 
   function keep(data){
+    const meta = data.user.user_metadata || {};
     session = {access:data.access_token, refresh:data.refresh_token, expires:Date.now() + data.expires_in * 1000,
-      id:data.user.id, email:data.user.email};
+      id:data.user.id, email:data.user.email, name:String(meta.name || "").slice(0, 40), phone:String(meta.phone || "").slice(0, 16),
+      since:String(data.user.created_at || "").slice(0, 10)};
     localStorage.setItem(SESSION, JSON.stringify(session));
   }
   function drop(){ session = null; codeSent = false; localStorage.removeItem(SESSION); }
@@ -46,12 +48,23 @@
   }
   async function token(){
     if (session.expires - 60000 > Date.now()) return session.access;
-    try { keep(await api("/auth/v1/token?grant_type=refresh_token", {body:{refresh_token: session.refresh}})); }
+    try { const old = session; keep(await api("/auth/v1/token?grant_type=refresh_token", {body:{refresh_token: session.refresh}}));
+      session.name = session.name || old.name; session.phone = session.phone || old.phone; session.since = session.since || old.since; localStorage.setItem(SESSION, JSON.stringify(session)); }
     catch (e) { if (e.status === 400 || e.status === 401) drop(); throw e; }
     return session.access;
   }
   // For other parts of the app: a fresh sign-in token, or null when signed out.
   window.signedInToken = async () => session ? token().catch(() => null) : null;
+  // For the sign-in screen and the Profile page.
+  window.isSignedIn = () => !!session;
+  window.accountInfo = () => session && {email:session.email, name:session.name || "", phone:session.phone || "", since:session.since || "", lastSync};
+  // Name and WhatsApp number are kept with the account (Supabase user details), so they follow you to a new phone.
+  window.saveProfile = async ({name, phone}) => {
+    const user = await api("/auth/v1/user", {method:"PUT", body:{data:{name, phone}}, token:await token()});
+    const meta = (user && user.user_metadata) || {};
+    session.name = String(meta.name ?? name); session.phone = String(meta.phone ?? phone);
+    localStorage.setItem(SESSION, JSON.stringify(session));
+  };
 
   // Newest change wins, for every promise and every deletion.
   async function syncOnce(){
@@ -125,7 +138,7 @@
     try { await task(); } catch (e) { problem(e); }
     busy = false;
     if (pressed) { pressed.classList.remove("busy"); pressed.removeAttribute("aria-busy"); }
-    if (view.name === "settings") render();
+    render();
   }
 
   const sendCode = () => run(async () => {
@@ -149,6 +162,8 @@
     localStorage.removeItem(ASKED);
     await sync();
     toast(t("synced"));
+    go("home");
+    if (window.afterLogin) afterLogin();
   }
 
   // Sign in from an email link. Only for the address asked for on this device, so that
@@ -191,6 +206,14 @@
     return b;
   }
 
+  window.syncNow = () => run(async () => { await sync(); toast(t("synced")); });
+  window.logoutNow = logout; window.deleteAccountNow = deleteAccount; window.twiceButton = twice;
+  // The sign-in steps without the Settings heading, for the first screen.
+  window.loginParts = () => {
+    const parts = accountParts().slice(1).filter(e => !(e.tagName === "P" && e.textContent === t("privacy")));
+    if (failure) parts.push(h("p", {class:"sub late", role:"alert"}, failure));
+    return parts;
+  };
   window.accountSection = () => {
     const parts = accountParts();
     if (failure) parts.push(h("p", {class:"sub late", role:"alert"}, failure));

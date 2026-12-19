@@ -159,7 +159,7 @@
         const hero = app.querySelector(".hero");
         if (hero) {
           const small = hero.querySelector("small");
-          if (small && small.textContent.endsWith("👋")) small.innerHTML = small.textContent.slice(0, -2).replace(/[&<>]/g, "") + ' <span class="wave">👋</span>';
+          if (small && small.textContent.endsWith("👋")) small.innerHTML = small.textContent.slice(0, -2).trimEnd().replace(/[&<>]/g, "") + ' <span class="wave">👋</span>';
           keptRing(hero);
         }
         app.querySelectorAll(".tiles button").forEach(b => { const num = b.querySelector("b"); if (num) countUp(num, b.dataset.tile, Number(num.textContent) || 0); });
@@ -182,5 +182,5 @@
   render();
   let seen = false;
   try { seen = !!localStorage.getItem(TOUR); } catch {}
-  if (!seen && !items.length && !new URLSearchParams(location.search).size) tour();
+  if (!seen && !items.length && !new URLSearchParams(location.search).size && (!window.isSignedIn || isSignedIn())) tour();
 })();
